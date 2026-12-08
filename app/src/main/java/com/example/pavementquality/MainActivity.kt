@@ -290,7 +290,10 @@ fun DashboardScreen(
                         val isPothole = recon?.isGrossError == true
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = if (isPothole) Color(0xFFFFCDD2) else Color(0xFFC8E6C9))
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isPothole) Color(0xFFFFCDD2) else Color(0xFFC8E6C9),
+                                contentColor = Color(0xFF0F172A)
+                            )
                         ) {
                             Column(modifier = Modifier.padding(14.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("Status da Via (Camada 1 — MQP)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)

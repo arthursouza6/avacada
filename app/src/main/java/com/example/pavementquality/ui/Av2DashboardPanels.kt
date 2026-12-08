@@ -1,6 +1,8 @@
 package com.example.pavementquality.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -55,13 +57,15 @@ fun AgentControlCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val isDarkAgent = isSystemInDarkTheme()
                 Column(modifier = Modifier.weight(1f)) {
                     Text("🤖 Agente Substituível (Cap. 8)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text(
                         text = if (isModelEnabled) "Primário: LocalModelEngine (MLP 8×8×4)" else "MODELO DESLIGADO → RuleEngine Ativo",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (isModelEnabled) Color(0xFF1565C0) else Color(0xFFD84315)
+                        color = if (isModelEnabled) (if (isDarkAgent) Color(0xFF90CAF9) else Color(0xFF1565C0))
+                        else (if (isDarkAgent) Color(0xFFFF8A65) else Color(0xFFD84315))
                     )
                 }
                 Switch(checked = isModelEnabled, onCheckedChange = onToggleModel)
@@ -179,8 +183,9 @@ fun EventsSecurityPanel(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
+                val isDarkEvents = isSystemInDarkTheme()
                 Text("🔐 Cofre AES-256-GCM + SQLite (Cap. 9)", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Chave: $keyProviderStatus", fontSize = 11.sp, color = Color(0xFF2E7D32))
+                Text("Chave: $keyProviderStatus", fontSize = 11.sp, color = if (isDarkEvents) Color(0xFF81C784) else Color(0xFF2E7D32))
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -223,24 +228,36 @@ fun EventsSecurityPanel(
                         }
                     }
                 } else {
-                    Text("Visão decifrada em memória após autenticação GCM:", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1B5E20))
+                    Text(
+                        "Visão decifrada em memória após autenticação GCM:",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isDarkEvents) Color(0xFF81C784) else Color(0xFF1B5E20)
+                    )
                     Spacer(modifier = Modifier.height(6.dp))
                     decryptedEvents.take(5).forEach { ev ->
                         Surface(
-                            color = Color(0xFFE8F5E9),
+                            color = if (isDarkEvents) Color(0xFF143524) else Color(0xFFE8F5E9),
+                            contentColor = if (isDarkEvents) Color(0xFFF8FAFC) else Color(0xFF0F172A),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
                         ) {
                             Column(modifier = Modifier.padding(8.dp)) {
                                 Text(
                                     "#${ev.id} | ${ev.severity} | Motor: ${ev.engineUsed}",
-                                    color = Color(0xFF1B5E20), fontSize = 11.sp, fontWeight = FontWeight.Bold
+                                    color = if (isDarkEvents) Color(0xFF81C784) else Color(0xFF1B5E20),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     String.format(Locale.US, "GPS Decifrado: %.5f, %.5f | Pico az: %.2f m/s²", ev.latitude, ev.longitude, ev.peakAz),
                                     fontSize = 11.sp
                                 )
-                                Text("Nota: ${ev.note}", fontSize = 10.sp, color = Color(0xFF37474F))
+                                Text(
+                                    "Nota: ${ev.note}",
+                                    fontSize = 10.sp,
+                                    color = if (isDarkEvents) Color(0xFFCBD5E1) else Color(0xFF37474F)
+                                )
                             }
                         }
                     }
@@ -298,11 +315,22 @@ fun LearningPanel(
                     Text(if (isBenchmarkRunning) "Executando validação na borda..." else "Rodar Aprendizado & Validação Fora da Amostra")
                 }
 
+                val isDarkLearn = isSystemInDarkTheme()
                 outOfSampleMetrics?.let { m ->
                     Spacer(modifier = Modifier.height(8.dp))
-                    Surface(color = Color(0xFFE3F2FD), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Surface(
+                        color = if (isDarkLearn) Color(0xFF172B4D) else Color(0xFFE3F2FD),
+                        contentColor = if (isDarkLearn) Color(0xFFF8FAFC) else Color(0xFF0F172A),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Resultado em Dados Retidos (Fora da Amostra):", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF0D47A1))
+                            Text(
+                                "Resultado em Dados Retidos (Fora da Amostra):",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = if (isDarkLearn) Color(0xFF90CAF9) else Color(0xFF0D47A1)
+                            )
                             Text(
                                 String.format(
                                     Locale.US,
@@ -354,6 +382,7 @@ fun LearningPanel(
                                     "FAIR" -> Color(0xFFFFF9C4)
                                     else -> Color(0xFFC8E6C9)
                                 },
+                                contentColor = Color(0xFF0F172A),
                                 shape = RoundedCornerShape(6.dp)
                             ) {
                                 Text(
@@ -382,21 +411,32 @@ fun PerformanceAndBlindPanel(
     onSetThermalOverride: (Float?) -> Unit,
     onRunBenchmarks: () -> Unit
 ) {
+    val isDark = isSystemInDarkTheme()
+    val cardTextDark = Color(0xFF0F172A)
+    val thermalBg = when (thermalState.level) {
+        ThermalLevel.NORMAL -> if (isDark) Color(0xFF143524) else Color(0xFFE8F5E9)
+        ThermalLevel.WARM -> if (isDark) Color(0xFF3B2E12) else Color(0xFFFFF8E1)
+        ThermalLevel.HOT -> if (isDark) Color(0xFF472512) else Color(0xFFFFE0B2)
+        ThermalLevel.CRITICAL -> if (isDark) Color(0xFF4A191C) else Color(0xFFFFCDD2)
+    }
+    val thermalFg = if (isDark) Color(0xFFF8FAFC) else cardTextDark
+    val thermalBorder = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569)
+    val statusGreen = if (isDark) Color(0xFF81C784) else Color(0xFF1B5E20)
+    val statusRed = if (isDark) Color(0xFFEF9A9A) else Color(0xFFB71C1C)
+    val accentBlue = if (isDark) Color(0xFF90CAF9) else Color(0xFF1565C0)
+    val mutedText = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569)
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Malha Térmica (Cap. 6 + Seção 10.4)
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-                containerColor = when (thermalState.level) {
-                    ThermalLevel.NORMAL -> Color(0xFFE8F5E9)
-                    ThermalLevel.WARM -> Color(0xFFFFF8E1)
-                    ThermalLevel.HOT -> Color(0xFFFFE0B2)
-                    ThermalLevel.CRITICAL -> Color(0xFFFFCDD2)
-                }
+                containerColor = thermalBg,
+                contentColor = thermalFg
             )
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
-                Text("🌡️ Malha Térmica & Proteção (Cap. 6 / Req. 2.4)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text("🌡️ Malha Térmica & Proteção (Cap. 6 / Req. 2.4)", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = thermalFg)
                 Text(
                     String.format(
                         Locale.US,
@@ -406,7 +446,7 @@ fun PerformanceAndBlindPanel(
                         thermalState.batteryPercent,
                         thermalState.level.label
                     ),
-                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = thermalFg
                 )
                 Text(
                     String.format(
@@ -417,15 +457,32 @@ fun PerformanceAndBlindPanel(
                         if (thermalState.allowLocalModel) "Permitido" else "Pausado",
                         thermalState.transitionCount
                     ),
-                    fontSize = 11.sp
+                    fontSize = 11.sp, color = thermalFg
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = { onSetThermalOverride(32.0f) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { Text("32°C", fontSize = 11.sp) }
-                    OutlinedButton(onClick = { onSetThermalOverride(39.0f) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { Text("39°C", fontSize = 11.sp) }
-                    OutlinedButton(onClick = { onSetThermalOverride(43.0f) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { Text("43°C", fontSize = 11.sp) }
-                    OutlinedButton(onClick = { onSetThermalOverride(46.0f) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { Text("46°C", fontSize = 11.sp) }
-                    OutlinedButton(onClick = { onSetThermalOverride(null) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { Text("Real", fontSize = 11.sp) }
+                    val tempButtons = listOf(
+                        32.0f to "32°C",
+                        39.0f to "39°C",
+                        43.0f to "43°C",
+                        46.0f to "46°C",
+                        null to "Real"
+                    )
+                    tempButtons.forEach { (targetTemp, label) ->
+                        val isSelected = thermalOverride == targetTemp
+                        OutlinedButton(
+                            onClick = { onSetThermalOverride(targetTemp) },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(2.dp),
+                            border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) accentBlue else thermalBorder),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (isSelected) (if (isDark) Color(0xFF1E3A5F) else Color(0xFFDBEAFE)) else Color.Transparent,
+                                contentColor = thermalFg
+                            )
+                        ) {
+                            Text(label, fontSize = 11.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
+                        }
+                    }
                 }
             }
         }
@@ -439,7 +496,7 @@ fun PerformanceAndBlindPanel(
                 Text("⏱️ Instrumentação & Escalonabilidade RTA (Cap. 6)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 Spacer(modifier = Modifier.height(6.dp))
                 if (schedulabilityReport == null) {
-                    Text("Aguardando medições de execução (ligue a aquisição ou execute um teste).", fontSize = 12.sp, color = Color.Gray)
+                    Text("Aguardando medições de execução (ligue a aquisição ou execute um teste).", fontSize = 12.sp, color = mutedText)
                 } else {
                     Text(
                         String.format(
@@ -450,7 +507,7 @@ fun PerformanceAndBlindPanel(
                             if (schedulabilityReport.allSchedulableByRta) "ESCALONÁVEL ✅" else "VIOLAÇÃO ❌"
                         ),
                         fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                        color = if (schedulabilityReport.allSchedulableByRta) Color(0xFF1B5E20) else Color(0xFFB71C1C)
+                        color = if (schedulabilityReport.allSchedulableByRta) statusGreen else statusRed
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     schedulabilityReport.results.forEach { r ->
@@ -525,7 +582,7 @@ fun PerformanceAndBlindPanel(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "Maturidade Tecnológica: TRL ${TrlAssessment.CURRENT_TRL} (Protótipo demonstrado em ambiente relevante — próximo passo: frota municipal contínua TRL 7).",
-                    fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1565C0)
+                    fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = accentBlue
                 )
             }
         }
@@ -619,9 +676,11 @@ fun FleetPanel(
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
+                val isDarkFleet = isSystemInDarkTheme()
                 Text("Deriva Simulada no Relógio Local (para demo em rede):", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(0L to "0 ms", 12_420L to "+12.4 s", -8_650L to "-8.6 s").forEach { (skew, label) ->
+                        val isSel = currentSkewMs == skew
                         OutlinedButton(
                             onClick = {
                                 currentSkewMs = skew
@@ -629,7 +688,8 @@ fun FleetPanel(
                             },
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = if (currentSkewMs == skew) Color(0xFFE3F2FD) else Color.Transparent
+                                containerColor = if (isSel) (if (isDarkFleet) Color(0xFF1E3A5F) else Color(0xFFE3F2FD)) else Color.Transparent,
+                                contentColor = if (isSel) (if (isDarkFleet) Color(0xFFF8FAFC) else Color(0xFF0D47A1)) else MaterialTheme.colorScheme.onSurface
                             )
                         ) {
                             Text(label, fontSize = 11.sp)
@@ -688,9 +748,15 @@ fun FleetPanel(
                 if (fusedAlerts.isEmpty()) {
                     Text("Nenhum evento fundido ainda.", fontSize = 12.sp, color = Color.Gray)
                 } else {
+                    val isDarkAlerts = isSystemInDarkTheme()
                     fusedAlerts.take(6).forEach { a ->
                         Surface(
-                            color = if (a.isMultiNodeCorroborated) Color(0xFFE8F5E9) else Color(0xFFFFF8E1),
+                            color = if (a.isMultiNodeCorroborated) {
+                                if (isDarkAlerts) Color(0xFF143524) else Color(0xFFE8F5E9)
+                            } else {
+                                if (isDarkAlerts) Color(0xFF3B2E12) else Color(0xFFFFF8E1)
+                            },
+                            contentColor = if (isDarkAlerts) Color(0xFFF8FAFC) else Color(0xFF0F172A),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
                         ) {
@@ -713,7 +779,8 @@ fun FleetPanel(
                                         "Centróide: %.5f, %.5f | Pico az: %.1f m/s² | χ²: %.1f",
                                         a.fusedLatitude, a.fusedLongitude, a.maxPeakAz, a.maxChi2
                                     ),
-                                    fontSize = 10.sp, color = Color.DarkGray
+                                    fontSize = 10.sp,
+                                    color = if (isDarkAlerts) Color(0xFFCBD5E1) else Color(0xFF37474F)
                                 )
                             }
                         }
