@@ -8,6 +8,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import com.example.pavementquality.domain.KinematicFix
 import com.example.pavementquality.domain.LogEntry
+import com.example.pavementquality.domain.RoadAnomalyLabel
 import com.example.pavementquality.domain.VibrationSample
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,7 @@ class LogRecorder(private val context: Context) {
     private var currentFileName: String? = null
     private var currentUri: Uri? = null
     private var sampleCount = 0
+    private var manualReportCount = 0
     private var startTimeMs = 0L
 
     private fun loadHistory(): List<LogEntry> {
@@ -45,7 +47,8 @@ class LogRecorder(private val context: Context) {
                         filename = obj.optString("filename", "log.csv"),
                         savedAt = obj.optString("savedAt", ""),
                         sampleCount = obj.optInt("sampleCount", 0),
-                        durationFormatted = obj.optString("durationFormatted", "")
+                        durationFormatted = obj.optString("durationFormatted", ""),
+                        manualReportCount = obj.optInt("manualReportCount", 0)
                     )
                 )
             }
@@ -71,6 +74,7 @@ class LogRecorder(private val context: Context) {
                     put("savedAt", item.savedAt)
                     put("sampleCount", item.sampleCount)
                     put("durationFormatted", item.durationFormatted)
+                    put("manualReportCount", item.manualReportCount)
                 }
                 array.put(obj)
             }
@@ -86,6 +90,7 @@ class LogRecorder(private val context: Context) {
             val filename = "pavement_log_$timestamp.csv"
             currentFileName = filename
             sampleCount = 0
+            manualReportCount = 0
             startTimeMs = System.currentTimeMillis()
 
             val outputStream: OutputStream? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -111,8 +116,8 @@ class LogRecorder(private val context: Context) {
             }
 
             fileWriter = OutputStreamWriter(outputStream)
-            // Escreve o cabeçalho
-            fileWriter?.write("timestamp,z_accel,accuracy,lat,lon,speed,speed_acc\n")
+            // Escreve o cabeçalho (8ª coluna manual_label para Ground Truth estilo Waze; retrocompatível com logs antigos)
+            fileWriter?.write("timestamp,z_accel,accuracy,lat,lon,speed,speed_acc,manual_label\n")
             fileWriter?.flush()
             
             "Gravação iniciada em Downloads: $filename"
@@ -137,25 +142,44 @@ class LogRecorder(private val context: Context) {
                 filename = name,
                 savedAt = timeFormat.format(Date()),
                 sampleCount = sampleCount,
-                durationFormatted = durationStr
+                durationFormatted = durationStr,
+                manualReportCount = manualReportCount
             )
             saveEntry(entry)
 
             val count = sampleCount
+            val reports = manualReportCount
             currentFileName = null
             currentUri = null
             sampleCount = 0
-            "Gravação finalizada em Downloads: $name ($count amostras)"
+            manualReportCount = 0
+            "Gravação finalizada em Downloads: $name ($count amostras • $reports marcações)"
         } catch (e: Exception) {
             e.printStackTrace()
             "Erro ao parar gravação: ${e.message}"
         }
     }
 
-    fun appendData(vib: VibrationSample, fix: KinematicFix) {
+    fun recordManualReportIncrement() {
+        if (fileWriter != null) {
+            manualReportCount++
+        }
+    }
+
+    fun recordManualReportDecrement() {
+        if (fileWriter != null && manualReportCount > 0) {
+            manualReportCount--
+        }
+    }
+
+    fun appendData(
+        vib: VibrationSample,
+        fix: KinematicFix,
+        manualLabel: RoadAnomalyLabel = RoadAnomalyLabel.NONE
+    ) {
         try {
             if (fileWriter != null) {
-                val line = "${vib.timestampMs},${vib.zAcceleration},${vib.accuracy},${fix.latitude},${fix.longitude},${fix.speedMetersPerSecond},${fix.speedAccuracyMetersPerSecond}\n"
+                val line = "${vib.timestampMs},${vib.zAcceleration},${vib.accuracy},${fix.latitude},${fix.longitude},${fix.speedMetersPerSecond},${fix.speedAccuracyMetersPerSecond},${manualLabel.csvCode}\n"
                 fileWriter?.write(line)
                 sampleCount++
                 if (sampleCount % 50 == 0) {

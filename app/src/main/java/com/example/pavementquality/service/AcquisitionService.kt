@@ -4,8 +4,11 @@ import android.app.Notification
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.pavementquality.PavementApp
 import kotlinx.coroutines.CoroutineScope
@@ -29,11 +32,21 @@ class AcquisitionService : Service() {
         // Criar notificação para Foreground Service
         val notification: Notification = NotificationCompat.Builder(this, "acquisition_channel")
             .setContentTitle("Monitoramento de Pavimento")
-            .setContentText("Adquirindo dados do acelerômetro...")
+            .setContentText("Adquirindo dados do acelerômetro e GNSS...")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .build()
 
-        startForeground(1, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            } else {
+                startForeground(1, notification)
+            }
+        } catch (se: SecurityException) {
+            Log.e("AcquisitionService", "Permissão de localização ausente para FGS", se)
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         // Adquirir WakeLock Parcial para garantir processamento contínuo (Capacidade 4)
         val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager

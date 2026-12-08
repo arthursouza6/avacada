@@ -14,7 +14,8 @@ class TelemetryReplay {
 
     data class TelemetryFrame(
         val vibration: VibrationSample,
-        val fix: KinematicFix
+        val fix: KinematicFix,
+        val manualLabel: RoadAnomalyLabel = RoadAnomalyLabel.NONE
     )
 
     fun parseCsv(inputStream: InputStream): List<TelemetryFrame> {
@@ -53,7 +54,12 @@ class TelemetryReplay {
                         speedAccuracyMetersPerSecond = validSpeedAcc,
                         timestampMs = timestamp
                     )
-                    frames.add(TelemetryFrame(vib, fix))
+                    val manualLabel = if (tokens.size >= 8) {
+                        RoadAnomalyLabel.fromCsv(tokens[7])
+                    } else {
+                        RoadAnomalyLabel.NONE
+                    }
+                    frames.add(TelemetryFrame(vib, fix, manualLabel))
                 } catch (e: Exception) {
                     // Ignora linhas com formatação corrompida
                 }
