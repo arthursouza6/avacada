@@ -206,7 +206,21 @@ Se a banca fizer perguntas teóricas de software ou sistemas embarcados, aqui es
 
 Na pasta `apresentacao/` do projeto, você tem dois arquivos HTML prontos para abrir em qualquer navegador (Google Chrome, Edge, Firefox):
 
-1. **`apresentacao/apresentacao_av1.html`** *(Recomendado para a banca da AV1)*:
-   * 10 slides completos com navegação por setas (<kbd>←</kbd> <kbd>→</kbd> ou <kbd>Espaço</kbd>), design profissional, formulação matemática do MQP, gráficos em texto, diagramas de arquitetura e tabela de rastreabilidade das 5 capacidades.
-2. **`apresentacao/apresentacao_proposta.html`**:
+1. **`apresentacao/apresentacao_av1.html`** *(Apresentação da AV1)*:
+   * 12 slides com navegação por setas (<kbd>←</kbd> <kbd>→</kbd> ou <kbd>Espaço</kbd>), formulação matemática do MQP e rastreabilidade das 5 capacidades.
+2. **`docs/presentations/apresentacao_av2.html`** (e `apresentacao/apresentacao_av2.html`) *(Recomendado para a banca da AV2)*:
+   * **11 slides** cobrindo todas as Capacidades 6 a 10, tabelas de RTA, aprendizado O(1), catálogo de ferramentas, degradação graciosa, AES-GCM + Keystore, frota multi-nó, ensaio cego, Lei de Amdahl, TRL 6 e Leitura em 7 Camadas.
+3. **`apresentacao/apresentacao_proposta.html`**:
    * A apresentação da proposta inicial de agosto (5 slides).
+
+---
+
+## 6. Módulos Adicionados na Fase 2 (AV2 — Capacidades 6 a 10 + Waze)
+
+* **Marcação em Campo (`domain/GroundTruthMarker.kt`):** Botão estilo Waze com *lookback* de 2,0 s no `TrackRecord` e coluna `manual_label` no CSV (`LogRecorder.kt` / `TelemetryReplay.kt`).
+* **Tempo Real e Térmica (`domain/profiling/`):** `TaskProfiler.kt` (Welford O(1) + P95/P99), `SchedulabilityAnalyzer.kt` (RTA exato) e `ThermalController.kt` (histerese 20→10→5→2 Hz).
+* **Aprendizado O(1) (`domain/learning/`):** `DatasetSplit.kt` (congelamento `2026-11-03`) e `OnlinePavementLearner.kt` (LFU-LRU 64 trechos + Markov 6×6 + NLMS).
+* **Agente Substituível (`domain/agent/`):** `AgentContracts.kt`, `OutputValidator.kt`, `RuleEngine.kt`, `LocalModelEngine.kt` (MLP 8×8×4), `SemanticDecisionCache.kt` e `PavementAgent.kt`.
+* **Segurança e Frota (`domain/security/`, `domain/fleet/`, `data/`):** `AesGcmVault.kt`, `KeystoreKeyProvider.kt`, `EncryptedEventStore.kt` (`SQLiteOpenHelper`), `FleetNode.kt`, `FleetCoordinator.kt`, `FleetWifiTransport.kt` e `concerns/fleet_peer_node.py`.
+* **Validação Cega, Amdahl e TRL (`domain/evaluation/`):** `BlindValidationRunner.kt`, `AmdahlBenchmark.kt` e `TrlAssessment.kt`.
+* **Painéis Compose (`ui/Av2DashboardPanels.kt` e `MainActivity.kt`):** 5 abas operacionais (`Operação`, `Eventos`, `Aprendizado`, `Desempenho`, `Frota`).

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apresentação Final (AV2) — Fragmented Learning: Qualidade de Pavimento</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-soft: #eff6ff;
+            --secondary: #0f766e;
+            --accent: #b45309;
+            --danger: #b91c1c;
+            --success: #15803d;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body, html {
+            height: 100%; width: 100%;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg); color: var(--text); overflow: hidden;
+        }
+        .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+        .slide {
+            position: absolute; inset: 0;
+            padding: 30px 64px 72px 64px;
+            display: none; flex-direction: column; justify-content: flex-start;
+            background: var(--surface); overflow-y: auto;
+        }
+        .slide.active { display: flex; }
+
+        .badge {
+            display: inline-block; width: fit-content;
+            background: #dbeafe; color: #1e40af;
+            font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.05em; padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+        }
+        .badge.green { background: #dcfce7; color: #166534; }
+        .badge.amber { background: #fef3c7; color: #92400e; }
+
+        h1 { font-size: 1.95rem; color: var(--primary); margin-bottom: 6px; line-height: 1.15; }
+        .subtitle {
+            font-size: 1.02rem; color: var(--muted);
+            border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 18px;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+        .grid-2-wide { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 20px; align-items: start; }
+
+        .card {
+            background: #f8fafc; border: 1px solid var(--border);
+            border-radius: 12px; padding: 15px 18px;
+        }
+        .card.blue { border-left: 5px solid var(--primary); }
+        .card.teal { border-left: 5px solid var(--secondary); }
+        .card.amber { border-left: 5px solid var(--accent); }
+        .card.red { border-left: 5px solid var(--danger); }
+        .card.green { border-left: 5px solid var(--success); }
+
+        .card h3 { font-size: 1.02rem; color: var(--primary); margin-bottom: 8px; }
+        .card p, .card li { font-size: 0.93rem; line-height: 1.46; color: #1e293b; }
+        ul { margin-left: 18px; }
+        li { margin-bottom: 6px; }
+        li:last-child { margin-bottom: 0; }
+
+        .tag {
+            display: inline-block; font-size: 0.72rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.04em;
+            padding: 2px 7px; border-radius: 5px; margin-right: 5px; vertical-align: middle;
+        }
+        .tag.why { background: #dbeafe; color: #1e40af; }
+        .tag.how { background: #ccfbf1; color: #115e59; }
+        .tag.drop { background: #fee2e2; color: #991b1b; }
+        .tag.limit { background: #fef3c7; color: #92400e; }
+
+        .kpi-row { display: flex; gap: 14px; margin: 12px 0; }
+        .kpi {
+            flex: 1; background: var(--primary-soft); border: 1px solid #bfdbfe;
+            border-radius: 12px; padding: 11px 14px; text-align: center;
+        }
+        .kpi.green { background: #f0fdf4; border-color: #bbf7d0; }
+        .kpi.amber { background: #fffbeb; border-color: #fde68a; }
+        .kpi .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        .kpi.green .val { color: var(--success); }
+        .kpi.amber .val { color: var(--accent); }
+        .kpi .lbl { font-size: 0.80rem; color: var(--muted); margin-top: 2px; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin: 6px 0; }
+        th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+        th { background: #eff6ff; color: var(--primary); text-align: center; font-weight: 700; }
+        td.num { text-align: center; }
+
+        .fig-box { text-align: center; }
+        .fig-box img {
+            max-width: 100%; max-height: 360px; object-fit: contain;
+            border: 1px solid var(--border); border-radius: 10px; background: #fff;
+        }
+        .fig-cap { font-size: 0.80rem; color: var(--muted); margin-top: 5px; font-style: italic; }
+
+        .step-list { display: flex; flex-direction: column; gap: 10px; }
+        .step-item {
+            display: flex; gap: 12px; align-items: flex-start;
+            background: #f8fafc; border: 1px solid var(--border);
+            border-radius: 10px; padding: 10px 14px;
+        }
+        .step-num {
+            min-width: 28px; height: 28px; border-radius: 50%;
+            background: var(--primary); color: #fff; font-weight: 800; font-size: 0.88rem;
+            display: flex; align-items: center; justify-content: center; margin-top: 2px;
+        }
+        .step-item strong { color: var(--primary); }
+        .step-item p { font-size: 0.90rem; line-height: 1.4; color: #1e293b; }
+
+        pre {
+            background: #0f172a; color: #e2e8f0; border-radius: 10px;
+            padding: 12px 14px; font-family: 'DejaVu Sans Mono', monospace;
+            font-size: 0.80rem; line-height: 1.42; overflow-x: auto; white-space: pre-wrap;
+        }
+        code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-size: 0.86em; }
+
+        .cover {
+            justify-content: center; align-items: flex-start;
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+        }
+        .cover h1 { font-size: 2.55rem; max-width: 960px; margin-bottom: 10px; }
+
+        .nav-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; height: 52px;
+            background: rgba(255, 255, 255, 0.96); border-top: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
+        }
+        .nav-bar button {
+            background: var(--primary); color: #fff; border: none; border-radius: 6px;
+            padding: 8px 18px; font-weight: 600; cursor: pointer; font-size: 0.88rem;
+        }
+        .nav-bar button:disabled { background: #cbd5e1; cursor: default; }
+        .counter { font-size: 0.92rem; font-weight: 700; color: var(--primary); }
+    </style>
+</head>
+<body>
+<div class="deck">
+
+    <!-- SLIDE 1: CAPA -->
+    <div class="slide cover active">
+        <span class="badge">GAT108 — Automação Avançada (2026/2) • Apresentação Final (AV2)</span>
+        <h1>Fragmented Learning: Nó Ciberfísico de Borda para Qualidade de Pavimento</h1>
+        <p class="subtitle" style="border:none; font-size:1.15rem; margin-bottom: 16px;">
+            Do sensor MEMS ao alerta cooperativo em frota — 100% local, sem nuvem e validado em campo
+        </p>
+        <div class="card blue" style="max-width: 880px; width: 100%;">
+            <p><strong>Discente:</strong> Arthur Amaral Públio de Souza (<code>arthur.souza6@estudante.ufla.br</code>) — Modalidade Individual</p>
+            <p style="margin-top:4px;"><strong>Docente:</strong> Prof. Dr. Arthur de Miranda Neto (UFLA)</p>
+            <p style="margin-top:4px;"><strong>Plataforma:</strong> Samsung Galaxy Tab S9 (100% offline) + cooperação local via Wi-Fi UDP</p>
+        </div>
+        <div class="kpi-row" style="max-width: 880px; width: 100%; margin-top: 18px;">
+            <div class="kpi"><div class="val">715.365</div><div class="lbl">Amostras reais em campo</div></div>
+            <div class="kpi green"><div class="val">160,42 km</div><div class="lbl">Campanha AV2 contínua (07/12)</div></div>
+            <div class="kpi"><div class="val">TRL 6</div><div class="lbl">Protótipo em ambiente relevante</div></div>
+            <div class="kpi amber"><div class="val">0 bytes</div><div class="lbl">Enviados para nuvem</div></div>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: VISAO GERAL & POR QUE 3 CAMADAS -->
+    <div class="slide">
+        <span class="badge">Bloco 1 • Fundamentação — Arquitetura do Sistema</span>
+        <h1>Por que 3 Camadas na Borda (e Nenhuma Nuvem)?</h1>
+        <p class="subtitle">Cada camada tem prazo temporal, criticidade e custo computacional diferentes — misturá-las quebra o tempo real</p>
+        <div class="grid-3">
+            <div class="card blue">
+                <h3>1. Tempo Real (20–50 Hz)</h3>
+                <ul>
+                    <li><span class="tag how">Como</span> Acelerômetro + GPS Doppler → Buffer circular <code>O(1)</code> → Reconciliação MQP (<em>a<sub>z</sub> − 0,5v = 0</em>) + χ².</li>
+                    <li><span class="tag why">Por quê</span> Filtrar ruído e detectar choques em menos de 1 ms, sem travar a aquisição.</li>
+                </ul>
+            </div>
+            <div class="card teal">
+                <h3>2. Aprendizado Online (1 Hz)</h3>
+                <ul>
+                    <li><span class="tag how">Como</span> Em janelas de 1 s, aprende a reta de asfalto bom (NLMS), regimes de via (Markov) e mapa de até 64 trechos.</li>
+                    <li><span class="tag why">Por quê</span> A física pura não distingue rodovia rápida de buraco; o nó precisa conhecer o contexto.</li>
+                </ul>
+            </div>
+            <div class="card amber">
+                <h3>3. Agente, Cofre &amp; Frota</h3>
+                <ul>
+                    <li><span class="tag how">Como</span> MLP local + Cache Semântico com fallback em <code>RuleEngine</code>; grava em SQLite cifrado e coopera via Wi-Fi UDP.</li>
+                    <li><span class="tag why">Por quê</span> Decidir sem internet, proteger rotas (LGPD) e confirmar buracos entre veículos.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card red" style="margin-top: 16px;">
+            <p><span class="tag drop">Alternativas descartadas</span> <strong>1) Enviar telemetria para nuvem:</strong> GPS revela rotina pessoal e falha em rodovia sem sinal. &nbsp;|&nbsp; <strong>2) Acoplar tudo na UI:</strong> qualquer trava ou GC perderia amostras a 50 Hz. &nbsp;|&nbsp; <strong>3) Sem rótulo humano:</strong> adicionamos o botão estilo <strong>Waze</strong> (<em>lookback</em> de 2 s) para registrar <em>ground truth</em> real no carro.</p>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: CAP 6 — TEMPO REAL E MALHA TERMICA -->
+    <div class="slide">
+        <span class="badge">Bloco 1 • Capacidade 6 — Tempo Real e Proteção Térmica</span>
+        <h1>Como Garantir Prazos e Evitar Superaquecimento?</h1>
+        <p class="subtitle">Instrumentação leve em produção (Welford O(1)), análise exata de escalonabilidade (RTA) e malha térmica com histerese</p>
+        <div class="grid-2">
+            <div>
+                <div class="card blue" style="margin-bottom: 12px;">
+                    <h3>Por que RTA Exato e Não "Chute"?</h3>
+                    <ul>
+                        <li><span class="tag how">Como</span> Medimos <code>C<sub>i</sub></code> de todas as 7 tarefas em tempo real (média, desvio e P99) e calculamos o pior tempo de resposta <code>R<sub>i</sub></code> por prioridades fixas.</li>
+                        <li><span class="tag why">Resultado</span> Utilização total <strong>U = 1,83%</strong> (limite Liu &amp; Layland: 72,86%); pior resposta <strong>R<sub>max</sub> = 5,52 ms</strong> contra prazo mínimo de 40 ms (<strong>folga &gt; 39 ms</strong>).</li>
+                        <li><span class="tag drop">Descartado</span> Confiar só na média — picos raros (P99/máx) é que estouram prazos em tempo real.</li>
+                    </ul>
+                </div>
+                <div class="card amber">
+                    <h3>Como Funciona a Malha Térmica</h3>
+                    <ul>
+                        <li><span class="tag how">Como</span> Monitora temperatura da bateria a 1 Hz e reduz carga em degraus: <strong>20 → 10 → 5 → 2 Hz</strong> (e pausa o MLP em estado <em>HOT/CRITICAL</em>).</li>
+                        <li><span class="tag why">Por quê</span> <strong>Histerese</strong> impede oscilação liga/desliga no limiar; evita que o Android mate o serviço por calor no painel do carro.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="fig-box">
+                <img src="../docs/figuras/av2_fig6_malha_termica_rta.png" alt="Malha Térmica e RTA" style="max-height: 350px;">
+                <div class="fig-cap">Em campo (07/12), sustentou 49,1 Hz por 2h01m contínuas (dt mediano = 20 ms, P99 = 25 ms).</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: CAP 7 — APRENDIZADO ONLINE O(1) -->
+    <div class="slide">
+        <span class="badge">Bloco 1 • Capacidade 7 — Aprendizado Embarcado</span>
+        <h1>Aprendizado Online O(1): Como Aprender Sem Estourar a RAM?</h1>
+        <p class="subtitle">Separação congelada em 03/11/2026 (9 logs de treino vs. dados retidos) — zero armazenamento de amostras brutas</p>
+        <div class="grid-2">
+            <div>
+                <div class="card teal" style="margin-bottom: 12px;">
+                    <h3>Como Funciona (3 Blocos em Janelas de 1 s)</h3>
+                    <ul>
+                        <li><strong>1. Reta adaptativa NLMS:</strong> aprende o perfil normal do veículo (<code>|a<sub>z</sub>| = β<sub>0</sub> + β<sub>1</sub>·v</code>) somente fora de impactos.</li>
+                        <li><strong>2. Cadeia de Markov 6×6:</strong> classifica cada segundo em 6 regimes (<em>Parado, Urbano/Rodovia Bom ou Irreg., Anomalia</em>) e prevê o próximo estado.</li>
+                        <li><strong>3. Mapa de até 64 trechos (raio 150 m):</strong> estatísticas por rua com Welford O(1) + política <strong>LFU-LRU</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card red">
+                    <h3>O que Descartamos — e Por Quê (<code>D-09</code>)</h3>
+                    <ul>
+                        <li><span class="tag drop">Treino em lote / k-means</span> Exige histórico crescente em RAM/CPU — inviável em horas de estrada.</li>
+                        <li><span class="tag drop">Evicção LRU pura</span> Nos logs reais, 7 viagens de rodovia expulsavam os trechos urbanos de Lavras. Com <strong>LFU-LRU</strong>, locais revisitados permanecem na tabela.</li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <div class="fig-box">
+                    <img src="../docs/figuras/av2_fig7_aprendizado_trechos.png" alt="Aprendizado Online" style="max-height: 270px;">
+                </div>
+                <div class="card green" style="margin-top: 10px;">
+                    <p><strong>Prova fora da amostra (modelo congelado):</strong> <strong>81,1%</strong> (Retido 1), <strong>70,6%</strong> (Retido 2) e <strong>83,8% Top-1</strong> na viagem de 160 km 35 dias depois — re-identificando <strong>49/64 trechos</strong> mantendo memória 100% O(1).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: CAP 8 — AGENTE SUBSTITUIVEL -->
+    <div class="slide">
+        <span class="badge">Bloco 1 • Capacidade 8 — Critério Eliminatório</span>
+        <h1>Agente Substituível: Por que o Modelo Não Manda Sozinho?</h1>
+        <p class="subtitle">O agente é código determinístico (<code>PavementAgent</code>); o modelo neural (MLP) é peça intercambiável atrás de contrato estrito</p>
+        <div class="grid-2-wide">
+            <div>
+                <div class="card blue" style="margin-bottom: 12px;">
+                    <h3>Como o Laço Protege o Sistema</h3>
+                    <ul>
+                        <li><span class="tag how">Contrato JSON</span> Toda decisão sai em JSON estrito validado por <code>OutputValidator</code> dentro de um catálogo fechado de 4 ferramentas.</li>
+                        <li><span class="tag how">Orçamento 25 ms</span> Execução isolada em <code>SingleThreadExecutor</code>; se estourar tempo ou falhar, cai na hora para o <code>RuleEngine</code>.</li>
+                        <li><span class="tag how">Abstenção calibrada</span> Sob sensor degradado (acurácia baixa / GPS impreciso), chama <code>declarar_evidencia_insuficiente</code> em vez de chutar.</li>
+                        <li><span class="tag how">Cache Semântico O(1)</span> Reaproveita decisões em estados equivalentes (<strong>45%–55% hit rate</strong>, cortando 44% da latência).</li>
+                    </ul>
+                </div>
+                <div class="card red">
+                    <p><span class="tag drop">Descartado</span> <strong>LLM local (GGUF) na malha de 50 ms:</strong> latência de centenas de ms a segundos, alto consumo térmico e risco de alucinação de formato.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card green" style="margin-bottom: 10px;">
+                    <h3>Degradação Graciosa Provada (0 Exceções)</h3>
+                    <pre>#1 | LocalModelEngine (MLP) → emitir_alerta_buraco
+#2 | Modelo REMOVIDO ao vivo → RuleEngine assume
+#3 | JSON corrompido         → rejeitado → RuleEngine
+#4 | Ferramenta inválida     → rejeitada → RuleEngine
+#5 | Timeout (&gt; 25 ms)       → abortado  → RuleEngine
+#6 | Térmica HOT/CRITICAL    → MLP pausado → RuleEngine</pre>
+                </div>
+                <div class="card amber">
+                    <p><strong>Rejeição controlada:</strong> 19/19 injeções adversas interceptadas em 120 decisões (<strong>0 crashes</strong>) — provando que desligar a IA não para o sistema.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: CAP 9 — CRIPTOGRAFIA E FROTA -->
+    <div class="slide">
+        <span class="badge">Bloco 1 • Capacidade 9 — Segurança e Cooperação Multi-Nó</span>
+        <h1>Criptografia em Repouso (AES-GCM) &amp; Frota Offline (UDP + SNTP)</h1>
+        <p class="subtitle">Proteger dados pessoais (LGPD) no disco e fundir alertas entre veículos sem servidor central</p>
+        <div class="grid-2">
+            <div>
+                <div class="card blue" style="margin-bottom: 12px;">
+                    <h3>Cofre Local: Como e Por quê (<code>AesGcmVault</code>)</h3>
+                    <ul>
+                        <li><span class="tag why">Por quê</span> Coordenadas GPS e notas revelam residência e rotina do condutor (PII / LGPD).</li>
+                        <li><span class="tag how">Como</span> Chave AES-256 isolada no <strong>Android Keystore (TEE)</strong>; cifragem seletiva por registro com <strong>IV único de 12 B</strong> + Tag GCM 128 bits (<code>allowBackup="false"</code>).</li>
+                        <li><span class="tag drop">Descartado</span> Cifrar o banco inteiro sem separação ou guardar chave em <code>SharedPreferences</code> — perderia consulta rápida de metadados físicos ou exporia a chave.</li>
+                    </ul>
+                </div>
+                <div class="card teal">
+                    <h3>Frota Wi-Fi Offline: Como e Por quê</h3>
+                    <ul>
+                        <li><span class="tag why">Por quê</span> Relógios de celulares derivam segundos entre si; sem alinhar tempo, o mesmo buraco vira 3 alertas duplicados.</li>
+                        <li><span class="tag how">Como</span> Broadcast/Unicast <strong>UDP 45678</strong> + <strong>SNTP 4 timestamps</strong> mede deriva <em>θ</em> (menor RTT) e funde por centróide ponderado <code>1/σ²<sub>GPS</sub></code>.</li>
+                        <li><span class="tag limit">Limitação (A6)</span> Pacotes UDP na LAN trafegam em claro (DTLS/HMAC entre pares planejado para TRL 7).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="fig-box">
+                <img src="../docs/figuras/av2_fig9_frota_deriva_fusao.png" alt="Frota Deriva e Fusão" style="max-height: 365px;">
+                <div class="fig-cap">Derivas +12,42 s e −8,65 s: spread bruto 20.570 ms cai para 950 ms (e 15.697 → 16 ms em UDP real) → 1 alerta único.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: BLOCO 2 — DEMO AO VIVO (9 MIN) -->
+    <div class="slide">
+        <span class="badge green">Bloco 2 • Demonstração ao Vivo no Galaxy Tab S9 (9 min)</span>
+        <h1>Roteiro ao Vivo: Do Sensor à Frota nos 5 Painéis do App</h1>
+        <p class="subtitle">Execução real no tablet espelhado — incluindo injeção proposital de falhas e desligamento do modelo em execução</p>
+        <div class="step-list">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <p><strong>Operação, Waze &amp; Agente (Painel 1):</strong> ligar serviço, acionar botão Waze, mostrar o <strong>JSON ao vivo</strong> da ferramenta, provocar <strong>JSON Inválido</strong>, <strong>Timeout</strong> e <strong>Abstenção</strong>, e <strong>DESLIGAR o Switch do MLP</strong> mostrando o sistema continuar operando pelo <code>RuleEngine</code>.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <p><strong>Eventos &amp; Criptografia (Painel 2):</strong> gravar evento e alternar entre visão <strong>Cifrada no SQLite</strong> (IV 12 B diferente por linha + blob hex — incluindo os 119 alertas reais da viagem) e visão <strong>Decifrada via Keystore</strong>.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <p><strong>Aprendizado Online O(1) (Painel 3):</strong> executar validação fora da amostra e mostrar trechos descobertos, predição de próximo estado e limite fixo de 64 trechos.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-num">4</div>
+                <p><strong>Malha Térmica, RTA &amp; Benchmarks (Painel 4):</strong> forçar <strong>32°C → 43°C → 46°C → Real</strong> para mostrar recuo <code>20→5→2 Hz</code> e pausa do MLP; conferir tabela RTA e resultados do Ensaio Cego + Amdahl no hardware.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-num">5</div>
+                <p><strong>Frota Multi-Nó ao Vivo (Painel 5):</strong> ligar Frota UDP no tablet, conectar o notebook (<code>fleet_peer_node.py</code> com deriva +12,4 s), conferir deriva <em>θ</em> medida na tela e disparar buraco nos dois lados para ver a <strong>fusão em 1 alerta corroborado</strong>.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 8: BLOCO 3 — ENSAIO CEGO (CAP 10A) -->
+    <div class="slide">
+        <span class="badge">Bloco 3 • Resultados Quantitativos — Ensaio Cego (Cap. 10)</span>
+        <h1>O Modelo Neural Realmente Agregou Valor ao RuleEngine?</h1>
+        <p class="subtitle">Condição declarada: 100.643 amostras retidas (3.194 janelas de 500 ms) • Separação congelada em 03/11 • Seed 2026</p>
+        <table>
+            <thead>
+                <tr><th>Motor Avaliado</th><th>Falsos Positivos</th><th>Acurácia</th><th>Precisão</th><th>Recall</th><th>F1-Score</th><th>Latência Média</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>RuleEngine</code> (Baseline determinístico)</td><td class="num">120</td><td class="num">96,24%</td><td class="num">45,21%</td><td class="num"><strong>100,0%</strong></td><td class="num">62,26%</td><td class="num">0,0394 ms</td></tr>
+                <tr><td><code>LocalModelEngine</code> (MLP sem Cache)</td><td class="num">30</td><td class="num">99,06%</td><td class="num">76,74%</td><td class="num"><strong>100,0%</strong></td><td class="num">86,84%</td><td class="num">0,0651 ms</td></tr>
+                <tr><td><strong><code>LocalModelEngine</code> (+ Cache Semântico)</strong></td><td class="num"><strong>29</strong></td><td class="num"><strong>99,09%</strong></td><td class="num"><strong>77,34%</strong></td><td class="num"><strong>100,0%</strong></td><td class="num"><strong>87,22%</strong></td><td class="num"><strong>0,0365 ms</strong></td></tr>
+            </tbody>
+        </table>
+        <div class="grid-2" style="margin-top: 12px; align-items: center;">
+            <div class="fig-box">
+                <img src="../docs/figuras/av2_fig8_ensaio_cego_motores.png" alt="Ensaio Cego" style="max-height: 265px;">
+            </div>
+            <div class="card green">
+                <h3>Interpretação &amp; Limitação Reconhecida</h3>
+                <ul>
+                    <li><strong>Sim, agregou valor claro:</strong> o MLP cortou <strong>75% dos falsos positivos</strong> (120→29) sem perder nenhum buraco real (Recall 100%, F1 +25 pp).</li>
+                    <li><strong>Cache fez o MLP empatar em velocidade</strong> com regras simples (<code>36,5 µs</code> vs <code>39,4 µs</code>).</li>
+                    <li><span class="tag limit">Limitação</span> A precisão ainda fica em 77% porque vibrações fortes de lombada/asfalto remendado imitam buracos só pelo eixo Z.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 9: BLOCO 3 — PROVA REAL EM 160 KM -->
+    <div class="slide">
+        <span class="badge green">Bloco 3 • Validação Externa em Estrada Real (07/12/2026)</span>
+        <h1>160,42 km Contínuos: Por que as 3 Camadas São Necessárias na Prática</h1>
+        <p class="subtitle">Região Divinópolis → Lavras/MG • 2h01m • 356.281 amostras (49,1 Hz) • Modelo congelado há 35 dias sem retreinamento</p>
+        <div class="grid-2" style="margin-bottom: 10px;">
+            <div class="fig-box">
+                <img src="../docs/figuras/av2_fig11_viagem_160km_mapa_perfil.png" alt="Mapa e Perfil 160 km" style="max-height: 245px;">
+                <div class="fig-cap">7.011 fixes GPS sem saltos (máx. 119,2 km/h) • 119 alertas cifrados em AES-GCM (119/119 IVs únicos).</div>
+            </div>
+            <div class="fig-box">
+                <img src="../docs/figuras/av2_fig12_viagem_160km_validacao_camadas.png" alt="Validação das 3 Camadas em 160 km" style="max-height: 245px;">
+                <div class="fig-cap">14.382 janelas de 500 ms (80% rodovia): salto de F1 de 1,5% (MQP) → 49,4% (Regras) → 80,1% (MLP).</div>
+            </div>
+        </div>
+        <div class="grid-3">
+            <div class="card blue">
+                <p><strong>Por que MQP puro falha em rodovia:</strong> a 90–119 km/h, <code>a<sub>z</sub>−0,5v=0</code> gera <strong>90,4% de FPs</strong>. O MLP congelado cortou para 56 FPs mantendo <strong>100% Recall</strong> (113/113 choques).</p>
+            </div>
+            <div class="card teal">
+                <p><strong>Generalização 35 dias depois:</strong> aprendizado O(1) atingiu <strong>83,75% Top-1</strong> (MAE 0,213) e reconheceu <strong>49/64 trechos</strong> congelados na chegada a Lavras.</p>
+            </div>
+            <div class="card amber">
+                <p><strong>Botão Waze validado:</strong> em <strong>4 das 5 marcações</strong> humanas, o agente já havia detectado e cifrado o impacto <strong>2,0 a 4,6 s antes</strong> do toque.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 10: BLOCO 3 — AMDAHL E TRL 6 -->
+    <div class="slide">
+        <span class="badge">Bloco 3 • Escalabilidade e Maturidade (Cap. 10)</span>
+        <h1>Lei de Amdahl (5 Repetições) e Por que Estamos em TRL 6</h1>
+        <p class="subtitle">Lote de 1.200 amostras estratificadas em 4 núcleos físicos — interpretando o teto de paralelismo e as lacunas até TRL 9</p>
+        <div class="grid-2">
+            <div class="fig-box">
+                <img src="../docs/figuras/av2_fig10_amdahl_speedup.png" alt="Speedup Amdahl" style="max-height: 335px;">
+                <div class="fig-cap">Sem Cache: p = 71,6% (R² = 0,873) • Com Cache: p = 66,2% (R² = 0,967) e −12,7% no tempo base em 1 thread.</div>
+            </div>
+            <div>
+                <div class="card blue" style="margin-bottom: 12px;">
+                    <h3>Por que o Speedup Não É Linear (4×)?</h3>
+                    <p>A fração serial (sincronização de estado, cache compartilhado e agregação) limita o ganho — com cache ativo, o trabalho paralelo fica ainda menor, reduzindo <em>p</em> aparente de 71,6% para 66,2%, embora o <strong>tempo absoluto caia</strong>.</p>
+                </div>
+                <div class="card green">
+                    <h3>Classificação TRL: Por que <strong>TRL 6</strong> (e Não 7)?</h3>
+                    <ul>
+                        <li><strong>TRL 1–4:</strong> Modelo físico, contratos e 36 testes JVM (corrida, RTA, O(1), AES-GCM, UDP).</li>
+                        <li><strong>TRL 5–6 (Atual):</strong> Protótipo completo operando <strong>160,4 km reais</strong> no Tab S9 com Keystore, térmica, Waze e frota Wi-Fi.</li>
+                        <li><span class="tag limit">Falta p/ TRL 7–9</span> Frota municipal multi-semana, <strong>DTLS/HMAC</strong> no UDP (A6) e homologação veicular.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 11: LEITURA EM 7 CAMADAS & CRITICA -->
+    <div class="slide">
+        <span class="badge amber">Bloco 3 • Anexo G — Leitura em 7 Camadas e Contraleitura Crítica</span>
+        <h1>Onde Conquistamos Soberania na Borda — e Onde Não</h1>
+        <p class="subtitle">Análise crítica da autonomia local vs. dependências estruturais (Figuras 13 e 14 — Miranda Neto, 2026b)</p>
+        <div class="grid-2">
+            <div class="fig-box">
+                <img src="../docs/figuras/av2_fig13_leitura_camadas.png" alt="Leitura em 7 Camadas" style="max-height: 365px;">
+            </div>
+            <div class="card amber">
+                <h3>Síntese Crítica (Sem Otimismo Ingênuo)</h3>
+                <ul>
+                    <li><span class="tag how">Tomamos L3 e parte de L4</span> Inferência, aprendizado O(1), fallback e cofre rodaram <strong>100% locais por 160,4 km</strong> — o degrau de nuvem foi removido da arquitetura (Fig. 14).</li>
+                    <li><span class="tag limit">Dependemos de L1, L2 e L7</span> O silício (Qualcomm/Samsung), o ecossistema Android/Keystore e a adoção institucional municipal continuam fora do nosso controle.</li>
+                    <li><span class="tag why">Posição crítica (Epoch AI / AI 2027)</span> Para sensores tabulares/MEMS de 50 Hz, a borda basta hoje com sobra (<code>U = 1,83%</code>). Mas para visão computacional pesada de asfalto ou calibração nacional de frotas, a parede de memória e a escala de fronteira (~1.000×) ainda limitam o escopo puramente descentralizado.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="nav-bar">
+    <button id="prevBtn" onclick="changeSlide(-1)">&larr; Anterior</button>
+    <span class="counter" id="slideCounter">Slide 1 de 11</span>
+    <button id="nextBtn" onclick="changeSlide(1)">Próximo &rarr;</button>
+</div>
+
+<script>
+    let current = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function showSlide(idx) {
+        slides.forEach(s => s.classList.remove('active'));
+        slides[idx].classList.add('active');
+        counter.textContent = `Slide ${idx + 1} de ${slides.length}`;
+        prevBtn.disabled = idx === 0;
+        nextBtn.disabled = idx === slides.length - 1;
+    }
+
+    function changeSlide(delta) {
+        const next = current + delta;
+        if (next >= 0 && next < slides.length) {
+            current = next;
+            showSlide(current);
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+            e.preventDefault();
+            changeSlide(1);
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            changeSlide(-1);
+        }
+    });
+    showSlide(0);
+</script>
+</body>
+</html>

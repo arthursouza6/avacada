@@ -64,3 +64,73 @@ Conforme a subseção **6.10** das diretrizes práticas da disciplina, este arqu
 - **Motivo:** Garante a topologia de nó de borda soberano e privacidade de dados (*edge crowdsensing* sem dependência de sinal 4G/5G). A gravação via `MediaStore` permite que o operador conecte o tablet via cabo USB ou abra o gerenciador de arquivos e copie diretamente os logs CSV para análise.
 - **Consequências:** Os 11 ensaios de campo (359.084 amostras) foram persistidos e analisados de forma 100% autônoma no dispositivo.
 - **Decidido por:** Arthur Amaral Públio de Souza, em 28/10/2026.
+
+---
+
+## D-07 — Instrumentação O(1), Análise RTA e Malha Térmica com Histerese (Cap. 6)
+- **Data:** 02/12/2026
+- **Decisão:** Instrumentação via `TaskProfiler` com estatísticas exatas de Welford ($O(1)$) e janela circular de percentis (P50, P95, P99), análise exata de escalonabilidade por Tempo de Resposta (RTA — Joseph & Pandya) em `SchedulabilityAnalyzer`, e malha fechada `ThermalController` com patamares 20→10→5→2 Hz e histerese de $-1{,}5^\circ\text{C}$.
+- **Alternativas consideradas:** Medição pontual com `System.currentTimeMillis()` sem percentis; escalonamento apenas pelo limite suficiente de Liu & Layland; corte térmico sem histerese.
+- **Motivo:** `currentTimeMillis()` tem resolução insuficiente para tarefas sub-milissegundo; Liu & Layland é conservador demais quando há tarefas com períodos distintos; e limiares sem histerese causam *chattering* na borda entre 38 °C e 42 °C.
+- **Consequências:** As 7 tarefas do sistema (`T1`–`T7`) possuem $C_i$ médio/P99/máx medidos com dispersão e utilização total de apenas `1,83%` (WCET máx), com $R_i \ll D_i$ em todas as prioridades.
+- **Decidido por:** Arthur Amaral Públio de Souza, em 02/12/2026.
+
+---
+
+## D-08 — Marcação Manual em Campo Estilo Waze (`GroundTruthMarker`)
+- **Data:** 02/12/2026
+- **Decisão:** Adição de painel rápido estilo Waze (`POTHOLE`, `SPEED_BUMP`, `ROUGH_PATCH`) com *lookback* de 2,0 s no `TrackRecord` para capturar o pico real de $|a_z|$ compensando o tempo de reação humana, gravando a 8ª coluna `manual_label` no CSV mantendo retrocompatibilidade com os 11 logs antigos de 7 colunas.
+- **Alternativas consideradas:** Rotular apenas manualmente após o trajeto em planilhas; alterar o formato CSV quebrando o parser da AV1.
+- **Motivo:** A rotulagem pós-viagem sem marca temporal precisa perde a localização exata das lombadas (principal fonte de falso positivo urbano). Manter retrocompatibilidade preserva os 359.084 registros da AV1.
+- **Consequências:** Novas campanhas veiculares coletam *Ground Truth* humano sincronizado para validação supervisionada e separação entre lombadas e buracos.
+- **Decidido por:** Arthur Amaral Públio de Souza, em 02/12/2026.
+
+---
+
+## D-09 — Aprendizado Online em Memória Constante O(1) e Política LFU-LRU (Cap. 7)
+- **Data:** 03/12/2026
+- **Decisão:** Uso do `OnlinePavementLearner` combinando agrupamento incremental geoespacial (máx. 64 trechos, raio 150 m, substituição **LFU-LRU**), Cadeia de Markov $6 \times 6$ para predição de próximo regime e filtro NLMS para a curva de asfalto bom $|\hat{a}_z|(v)$, com separação congelada em `2026-11-03` (`DatasetSplit.kt`).
+- **Alternativas consideradas:** Evicção LRU pura; retenção completa do histórico de janelas; *k-means* em lote sobre todos os logs.
+- **Motivo:** Medições mostraram que a evicção LRU pura expulsava os trechos urbanos recorrentes de Lavras da memória fixa quando o veículo percorria longos trechos rodoviários de passagem única. A política LFU-LRU preserva trechos revisitados em memória estritamente $O(1)$.
+- **Consequências:** Validado fora da amostra nos 2 logs retidos congelados com `81,14%` e `70,57%` de acurácia Top-1 e até 10 trechos recorrentes re-identificados.
+- **Decidido por:** Arthur Amaral Públio de Souza, em 03/12/2026.
+
+---
+
+## D-10 — Agente Substituível, Validador JSON Próprio e Cache Semântico (Cap. 8)
+- **Data:** 03/12/2026
+- **Decisão:** Contrato `DecisionEngine` desacoplando `PavementAgent` dos motores `LocalModelEngine` (MLP $8 \to 8\text{ ReLU} \to 4\text{ Softmax}$ treinado offline exclusivamente sobre os 9 logs de treino) e `RuleEngine` determinístico, protegidos por orçamento de latência (`25 ms`), `OutputValidator` com parser JSON próprio, abstenção por limiar (`declarar_evidencia_insuficiente`) e `SemanticDecisionCache` $O(1)$.
+- **Alternativas consideradas:** Executar LLM GGUF pesado na thread principal; usar `org.json` nos testes JVM; omitir abstenção em sensores ruidosos.
+- **Motivo:** Um modelo de linguagem de fronteira estouraria a parede térmica e o orçamento de latência no barramento de 50 ms; `org.json` exige stubs em testes unitários puros da JVM; e o Anexo G.8 exige abstenção segura em vez de alucinação sob evidência fraca.
+- **Consequências:** Com o modelo desligado ou corrompido em execução, `PavementAgent` recua em < 0,1 ms para `RuleEngine` sem propagar exceções; o Cache Semântico reduz latência média em ~44% (`65 µs → 36,5 µs`).
+- **Decidido por:** Arthur Amaral Públio de Souza, em 03/12/2026.
+
+---
+
+## D-11 — Cifra Autenticada AES-256-GCM, Keystore e SQLiteOpenHelper (Cap. 9)
+- **Data:** 05/12/2026
+- **Decisão:** Implementação de `AesGcmVault : Vault` com IV aleatório de 12 bytes por cifragem e tag GCM de 128 bits, chave protegida pelo `AndroidKeyStore` (`KeystoreKeyProvider`), e `EncryptedEventStore` sobre `SQLiteOpenHelper` cifrando individualmente coordenadas e notas sensíveis (`enc_sensitive_blob`), mantendo `android:allowBackup="false"`.
+- **Alternativas consideradas:** SQLCipher (cifra do banco inteiro via biblioteca externa); AES-CBC sem autenticação; chave armazenada em `SharedPreferences`.
+- **Motivo:** Conforme a Decisão 6.5 da disciplina, delegar a cifra a uma biblioteca externa esvazia a verificação da implementação AES-GCM; AES-CBC sem HMAC é vulnerável a adulteração; e `SharedPreferences` expõe chaves em backups ou acesso root.
+- **Consequências:** Adulteração de 1 bit no blob dispara `AEADBadTagException`, IV nunca se repete e zero coordenadas/PII ficam em claro no SQLite.
+- **Decidido por:** Arthur Amaral Públio de Souza, em 05/12/2026.
+
+---
+
+## D-12 — Frota Multi-Nó Offline via UDP LAN/Hotspot e Deriva SNTP (Cap. 9)
+- **Data:** 05/12/2026
+- **Decisão:** Transporte local `FleetWifiTransport` via datagramas UDP (porta `45678`, broadcast + unicast em ponto de acesso Wi-Fi sem internet/nuvem), cálculo de deriva $\theta = ((t_1 - t_0) + (t_2 - t_3))/2$ em `FleetNode.estimateClockOffsetMs` com seleção pelo menor RTT, e fusão espaço-temporal ponderada por $1/\sigma_{\text{GPS}}^2$ em `FleetCoordinator`.
+- **Alternativas consideradas:** Broker MQTT em nuvem; Bluetooth Classic pareado 1-para-1; uso de timestamps brutos sem correção de deriva.
+- **Motivo:** Nuvem viola a tese de soberania offline; Bluetooth dificulta topologia de 3+ veículos em malha dinâmica; e sem correção SNTP uma deriva de $\pm 10\text{ s}$ fragmenta um único buraco em alertas desconexos.
+- **Consequências:** Em ensaios com 3 nós (tanto em simulação com deriva de +12,4 s / −8,6 s quanto via sockets UDP reais), a dispersão temporal colapsa de `20,57 s` para `0,95 s` (e `15,7 s → 17 ms` em localhost UDP), fundindo as observações em alerta único.
+- **Decidido por:** Arthur Amaral Públio de Souza, em 05/12/2026.
+
+---
+
+## D-13 — Validação Cega, Experimento de Amdahl e Classificação TRL (Cap. 10)
+- **Data:** 06/12/2026
+- **Decisão:** Protocolo `BlindValidationRunner` executado estritamente sobre os 2 logs retidos congelados (`100.643` amostras), benchmark `AmdahlBenchmark` com 5 repetições por configuração (`1, 2, 4, 8` threads) comparando inferência sem vs. com Cache Semântico em micro-lotes estratificados, e avaliação conservadora **TRL 6** em `TrlAssessment`.
+- **Alternativas consideradas:** Avaliar sobre logs de treino; rodar 1 única medição de speedup; reivindicar TRL 8/9 sem operação municipal contínua.
+- **Motivo:** Garantir integridade estatística sem *data leakage*, quantificar dispersão real e responder objetivamente se o modelo agregou valor frente ao `RuleEngine` determinístico.
+- **Consequências:** Comprovado ganho de Precisão (`45,21% → 76,74%`) e F1 (`62,26% → 86,84%`) no ensaio cego sem perda de Recall (`100%`), e redução de tempo absoluto via Cache Semântico alinhada à Lei de Amdahl.
+- **Decidido por:** Arthur Amaral Públio de Souza, em 06/12/2026.

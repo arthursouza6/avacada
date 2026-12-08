@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório Técnico Final AV2 - GAT108 Automação Avançada</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 14mm 15mm 14mm 15mm;
+        }
+        body {
+            font-family: 'Liberation Serif', 'Times New Roman', Times, serif;
+            font-size: 9.8pt;
+            line-height: 1.42;
+            color: #111827;
+            background: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+        @media screen {
+            body {
+                max-width: 900px;
+                margin: 20px auto;
+                padding: 36px 50px;
+                border: 1px solid #e5e7eb;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+            }
+        }
+        .header-inst {
+            text-align: center;
+            border-bottom: 2px solid #1e3a8a;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+        }
+        .header-inst h3 { font-size: 11.5pt; color: #1e3a8a; margin: 0 0 2px 0; text-transform: uppercase; }
+        .header-inst h4 { font-size: 10pt; color: #374151; margin: 0 0 2px 0; font-weight: 600; }
+        .header-inst p { font-size: 9pt; color: #4b5563; margin: 0; }
+        .title-doc { text-align: center; margin: 10px 0 14px 0; }
+        .title-doc h1 { font-size: 14.5pt; color: #111827; margin: 0 0 4px 0; text-transform: uppercase; }
+        .title-doc h2 { font-size: 10.5pt; color: #4b5563; margin: 0; font-weight: 500; }
+        h2.sec {
+            font-size: 11.5pt;
+            color: #1e3a8a;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 2px;
+            margin: 14px 0 6px 0;
+            page-break-after: avoid;
+        }
+        h3.sub {
+            font-size: 10pt;
+            color: #0f172a;
+            margin: 8px 0 4px 0;
+            page-break-after: avoid;
+        }
+        p, li { margin: 3px 0; text-align: justify; }
+        ul, ol { margin: 4px 0 6px 18px; padding: 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 7px 0 9px 0;
+            font-size: 8.2pt;
+            page-break-inside: avoid;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 3.5px 5px;
+            text-align: left;
+        }
+        th {
+            background-color: #eff6ff;
+            color: #1e3a8a;
+            font-weight: 700;
+            text-align: center;
+        }
+        td.num, th.num { text-align: center; }
+        .fig {
+            text-align: center;
+            margin: 8px 0 10px 0;
+            page-break-inside: avoid;
+        }
+        .fig img {
+            max-width: 97%;
+            height: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+        }
+        .fig-cap {
+            font-size: 8.3pt;
+            color: #334155;
+            font-style: italic;
+            margin-top: 3px;
+            text-align: justify;
+        }
+        pre {
+            background: #f1f5f9;
+            border-left: 3px solid #1e3a8a;
+            padding: 6px 8px;
+            font-family: 'DejaVu Sans Mono', monospace;
+            font-size: 7.2pt;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin: 6px 0;
+            page-break-inside: avoid;
+        }
+        code {
+            font-family: 'DejaVu Sans Mono', monospace;
+            font-size: 8.2pt;
+            background: #f1f5f9;
+            padding: 0 3px;
+            border-radius: 2px;
+        }
+        .callout {
+            background: #eff6ff;
+            border-left: 4px solid #1e3a8a;
+            padding: 6px 10px;
+            margin: 6px 0;
+            font-size: 9pt;
+            page-break-inside: avoid;
+        }
+        .page-break { page-break-before: always; }
+    </style>
+</head>
+<body>
+
+<div class="header-inst">
+    <h3>Universidade Federal de Lavras — UFLA</h3>
+    <h4>Escola de Engenharia — Engenharia de Controle e Automação</h4>
+    <p>GAT108 — Automação Avançada (2026/2) | Docente: Prof. Dr. Arthur de Miranda Neto</p>
+</div>
+
+<div class="title-doc">
+    <h1>Relatório Técnico Final — Avaliação 2 (AV2)</h1>
+    <h2>Fragmented Learning: Nó Ciberfísico de Borda para Qualidade de Pavimento (Capacidades 1 a 10)</h2>
+</div>
+
+<h2 class="sec">1. Identificação</h2>
+<ul>
+    <li><strong>Projeto:</strong> Qualidade de Pavimento — Aquisição, Reconciliação, Aprendizado Online, Agente Substituível, Segurança e Frota Multi-Nó em Borda.</li>
+    <li><strong>Discente:</strong> Arthur Amaral Públio de Souza (<code>arthur.souza6@estudante.ufla.br</code>) — Modalidade: Individual.</li>
+    <li><strong>Hardware Alvo:</strong> Samsung Galaxy Tab S9 (Qualcomm Snapdragon 8 Gen 2, 12 GB RAM, GNSS multifrequência e MEMS 3 eixos, Android SDK 36 / minSdk 24).</li>
+    <li><strong>Repositório Git:</strong> <code>https://github.com/arthursouza6/avacada</code> — branches AV2 mescladas em <code>main</code>: <code>cap-6</code> (<code>edce5e8</code>), <code>cap-7</code> (<code>e6dc2b3</code>), <code>cap-8</code> (<code>9dc11fd</code>), <code>cap-9</code> (<code>f10a52e</code>) e <code>cap-10</code> (<code>c4c4107</code>).</li>
+</ul>
+
+<h2 class="sec">2. O que foi Implementado</h2>
+<p>Sobre a base da AV1 (Capacidades 1–5: contratos <em>fail-fast</em> em <code>Models.kt</code>, reconciliação MQP + detector &chi;&sup2; em <code>Reconciler.kt</code>, buffer circular O(1) em <code>TrackRecord.kt</code>, <code>ForegroundService</code> em <code>AcquisitionService.kt</code> e ensaio reprodutível em <code>FaultInjector.kt</code>/<code>TelemetryReplay.kt</code>), implementaram-se as Capacidades 6 a 10 e a marcação de campo estilo Waze:</p>
+<ul>
+    <li><strong>Capacidade 6 (Instrumentação, RTA e Malha Térmica):</strong> <code>TaskProfiler.kt</code> (estatísticas de Welford em memória O(1) + janela circular P50/P95/P99 + jitter), <code>SchedulabilityAnalyzer.kt</code> (RTA exato de Joseph &amp; Pandya + limite Liu &amp; Layland), <code>ThermalController.kt</code> (recuo 20&rarr;10&rarr;5&rarr;2 Hz com histerese de &minus;1,5 &deg;C e corte de bateria &le; 15%) e reconfiguração dinâmica no <code>HardwareSensorManager.kt</code>. Adicionou-se ainda o <code>GroundTruthMarker.kt</code> + botão/notificação estilo Waze em <code>MainActivity.kt</code> gravando a 8ª coluna <code>manual_label</code> no CSV (com <em>lookback</em> de 2,0 s e retrocompatibilidade total com os 11 logs anteriores).</li>
+    <li><strong>Capacidade 7 (Aprendizado Online O(1)):</strong> <code>DatasetSplit.kt</code> (separação congelada em <code>2026-11-03</code>: 9 logs de treino = 258.439 amostras; 2 logs retidos = 100.643 amostras) e <code>OnlinePavementLearner.kt</code> (agrupamento incremental de até 64 trechos com substituição <strong>LFU-LRU</strong>, Cadeia de Markov 6&times;6 e filtro NLMS do perfil de asfalto bom).</li>
+    <li><strong>Capacidade 8 (Agente Substituível, Abstenção e Cache Semântico):</strong> <code>AgentContracts.kt</code> (catálogo das 4 ferramentas), <code>OutputValidator.kt</code> (parser JSON próprio sem stubs externos), <code>RuleEngine.kt</code> (piso determinístico obrigatório), <code>LocalModelEngine.kt</code> (MLP 8&rarr;8 ReLU&rarr;4 Softmax offline treinado exclusivamente nos 9 logs de treino), <code>SemanticDecisionCache.kt</code> (extensão Anexo G.8) e <code>PavementAgent.kt</code> (orçamento de 25 ms, recuo seguro sem exceções e fechamento da malha térmica).</li>
+    <li><strong>Capacidade 9 (Cifra Autenticada e Frota Multi-Nó):</strong> <code>Vault.kt</code>, <code>AesGcmVault.kt</code> (IV variável 12 B + tag 128 bits), <code>KeystoreKeyProvider.kt</code> (<code>AndroidKeyStore</code>), <code>EncryptedEventStore.kt</code> (<code>SQLiteOpenHelper</code> cifrando coordenadas e notas individualmente), <code>FleetNode.kt</code> (<code>@JvmStatic estimateClockOffsetMs</code> SNTP 4 timestamps), <code>FleetCoordinator.kt</code> (fusão ponderada por 1/&sigma;&sup2;<sub>GPS</sub>) e <code>FleetWifiTransport.kt</code> (UDP LAN/Hotspot offline na porta 45678).</li>
+    <li><strong>Capacidade 10 &amp; Interface (5 Painéis):</strong> <code>BlindValidationRunner.kt</code>, <code>AmdahlBenchmark.kt</code> (5 repetições por configuração), <code>TrlAssessment.kt</code> e <code>Av2DashboardPanels.kt</code> organizando a UI nos painéis Operação, Eventos, Aprendizado, Desempenho e Frota.</li>
+</ul>
+
+<h2 class="sec">3. Fundamentação Teórica e Alternativas Descartadas</h2>
+<p><strong>Tempo Real e Mapeamento de Corrotinas (Decisão 6.4):</strong> Conforme a arquitetura de três camadas, <code>T1</code>–<code>T3</code> operam a 20 Hz (<em>T</em>=50 ms, <em>D</em>=40 ms), <code>T5</code> a 250 ms (<em>D</em>=100 ms), <code>T4</code> a 1000 ms (<em>D</em>=200 ms) e <code>T6</code>/<code>T7</code> são esporádicas (<em>T</em><sub>mín</sub>=2000 ms). Como corrotinas se multiplexam em pools, o laço principal roda em <code>Dispatchers.Default</code> (4 núcleos no host de ensaio / 8 no Tab S9), o agente usa <code>SingleThreadExecutor</code> dedicado para isolar timeouts, e o UDP usa <code>Dispatchers.IO</code>. <strong>Alternativas descartadas:</strong> (i) usar apenas Liu &amp; Layland em vez de RTA exato, insuficiente quando <em>D</em><sub>i</sub> &lt; <em>T</em><sub>i</sub>; (ii) controle térmico sem histerese, que causaria oscilação contínua no driver MEMS na fronteira dos 38 &deg;C.</p>
+<p><strong>Aprendizado O(1) e LFU-LRU:</strong> Guardar histórico viola o orçamento de memória constante da Camada 2. Nos experimentos com os 9 logs de treino, <strong>descartou-se a política LRU pura</strong> porque 7 logs rodoviários de passagem única expulsavam os trechos urbanos de Lavras da tabela de 64 posições; a substituição por <strong>LFU-LRU</strong> preservou os locais revisitados e permitiu reconhecer 10 trechos no ensaio retido. A separação foi congelada em <code>2026-11-03</code> antes de qualquer ajuste para impedir <em>data leakage</em>.</p>
+<p><strong>Agente, Abstenção e Cache Semântico:</strong> <strong>Descartou-se</strong> acoplar LLM GGUF pesado na malha de 50 ms para evitar estouro de latência e aquecimento. Adotou-se um MLP compacto atrás de <code>DecisionEngine</code>, mantendo <code>RuleEngine</code> sempre pronto para assumir em &lt; 0,1 ms quando o modelo é removido ou falha. Quando a confiança Softmax ou a qualidade dos sensores é baixa, aciona-se <code>declarar_evidencia_insuficiente</code>; nota-se que trata-se de <strong>abstenção por limiar</strong>, sem a garantia formal de cobertura marginal da predição conforme (Angelopoulos &amp; Bates, 2021). Na segurança, <strong>descartou-se</strong> SQLCipher para implementar diretamente <code>AesGcmVault</code> sobre <code>SQLiteOpenHelper</code> (Decisão 6.5).</p>
+
+<h2 class="sec">4. Evidências Experimentais (Seção 10.3 AV2)</h2>
+<p>Todos os resultados abaixo são reproduzíveis executando <code>./gradlew testDebugUnitTest</code>, que exporta os dados brutos em <code>concerns/av2_evidence.json</code> e alimenta as figuras via <code>concerns/gerar_figuras_av2.py</code>.</p>
+
+<h3 class="sub">4.1. Instrumentação, Escalonabilidade RTA e Malha Térmica (Capacidade 6)</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Tarefa</th><th>Prio</th><th class="num">T<sub>i</sub> (ms)</th><th class="num">D<sub>i</sub> (ms)</th>
+            <th class="num">C<sub>i</sub> médio &plusmn; dp</th><th class="num">P95 (ms)</th><th class="num">P99 (ms)</th>
+            <th class="num">C<sub>i</sub> máx</th><th class="num">Jitter máx</th><th class="num">U<sub>i</sub></th>
+            <th class="num">R<sub>i</sub> (ms)</th><th class="num">Folga (ms)</th><th>Escalonável</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>T1: Buffer Circular O(1)</td><td class="num">1</td><td class="num">50,0</td><td class="num">40,0</td><td class="num">0,0006 &plusmn; 0,0015</td><td class="num">0,0022</td><td class="num">0,0044</td><td class="num">0,0495</td><td class="num">39,00</td><td class="num">0,099%</td><td class="num"><strong>0,0495</strong></td><td class="num">39,95</td><td class="num"><strong>SIM</strong></td></tr>
+        <tr><td>T2: Reconciliação MQP + &chi;&sup2;</td><td class="num">2</td><td class="num">50,0</td><td class="num">40,0</td><td class="num">0,0004 &plusmn; 0,0007</td><td class="num">0,0012</td><td class="num">0,0035</td><td class="num">0,0157</td><td class="num">39,00</td><td class="num">0,031%</td><td class="num"><strong>0,0652</strong></td><td class="num">39,93</td><td class="num"><strong>SIM</strong></td></tr>
+        <tr><td>T3: Serialização CSV</td><td class="num">3</td><td class="num">50,0</td><td class="num">40,0</td><td class="num">0,0065 &plusmn; 0,0080</td><td class="num">0,0155</td><td class="num">0,0447</td><td class="num">0,2363</td><td class="num">39,00</td><td class="num">0,473%</td><td class="num"><strong>0,3015</strong></td><td class="num">39,70</td><td class="num"><strong>SIM</strong></td></tr>
+        <tr><td>T5: Agente Decisão/Cache</td><td class="num">4</td><td class="num">250,0</td><td class="num">100,0</td><td class="num">0,0363 &plusmn; 0,1012</td><td class="num">0,2573</td><td class="num">0,3932</td><td class="num">2,5645</td><td class="num">239,00</td><td class="num">1,026%</td><td class="num"><strong>2,8660</strong></td><td class="num">97,13</td><td class="num"><strong>SIM</strong></td></tr>
+        <tr><td>T4: Aprendizado Online O(1)</td><td class="num">5</td><td class="num">1000,0</td><td class="num">200,0</td><td class="num">0,0018 &plusmn; 0,0193</td><td class="num">0,0050</td><td class="num">0,0224</td><td class="num">1,3405</td><td class="num">989,00</td><td class="num">0,134%</td><td class="num"><strong>4,2066</strong></td><td class="num">195,79</td><td class="num"><strong>SIM</strong></td></tr>
+        <tr><td>T6: Cifra AES-256-GCM</td><td class="num">6</td><td class="num">2000,0</td><td class="num">200,0</td><td class="num">0,6163 &plusmn; 0,1756</td><td class="num">0,9760</td><td class="num">0,9760</td><td class="num">0,9760</td><td class="num">26704,0</td><td class="num">0,049%</td><td class="num"><strong>5,1825</strong></td><td class="num">194,82</td><td class="num"><strong>SIM</strong></td></tr>
+        <tr><td>T7: Fusão Frota Multi-Nó</td><td class="num">7</td><td class="num">2000,0</td><td class="num">500,0</td><td class="num">0,1893 &plusmn; 0,0631</td><td class="num">0,3362</td><td class="num">0,3362</td><td class="num">0,3362</td><td class="num">26704,0</td><td class="num">0,017%</td><td class="num"><strong>5,5187</strong></td><td class="num">494,48</td><td class="num"><strong>SIM</strong></td></tr>
+    </tbody>
+</table>
+<p><strong>Conclusão:</strong> Utilização total <strong><em>U</em> = 1,83%</strong> (WCET máximo; <strong>0,33%</strong> em P99) &ll; limite Liu &amp; Layland (<strong>72,86%</strong>), com <em>R</em><sub>i</sub> &le; <em>D</em><sub>i</sub> e zero prazos perdidos em 5.000 amostras reais (<em>T6</em>/<em>T7</em> são esporádicas disparadas apenas em alertas, explicando seu jitter entre chegadas). A Figura 6 ilustra a malha térmica com histerese e as margens RTA.</p>
+<div class="fig">
+    <img src="docs/figuras/av2_fig6_malha_termica_rta.png" alt="Figura 6">
+    <div class="fig-cap"><strong>Figura 6:</strong> (a) Curva da malha térmica reconfigurando a taxa de amostragem (20&rarr;10&rarr;5&rarr;2 Hz) com histerese de &minus;1,5 &deg;C no resfriamento; (b) Tempo de resposta RTA R<sub>i</sub> (% do prazo D<sub>i</sub>) das 7 tarefas.</div>
+</div>
+
+<h3 class="sub">4.2. Aprendizado Online O(1) e Dados Retidos (Capacidade 7)</h3>
+<table>
+    <thead>
+        <tr><th>Log Retido (Congelamento: 2026-11-03)</th><th class="num">Janelas Avaliadas</th><th class="num">Acurácia Top-1 Próx. Estado</th><th class="num">MAE |a<sub>z</sub>|</th><th class="num">RMSE |a<sub>z</sub>|</th><th class="num">Trechos Revisitados</th><th class="num">Memória O(1)</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>pavement_log_20261024_165517.csv</code> (Urbano Lavras)</td><td class="num">1.177</td><td class="num"><strong>81,14%</strong></td><td class="num">0,3342 m/s&sup2;</td><td class="num">0,5342 m/s&sup2;</td><td class="num"><strong>10</strong></td><td class="num">64 / 64 (Sim)</td></tr>
+        <tr><td><code>pavement_log_20261030_192954.csv</code> (Rodov./Chegada)</td><td class="num">418</td><td class="num"><strong>70,57%</strong></td><td class="num">0,3089 m/s&sup2;</td><td class="num">0,4398 m/s&sup2;</td><td class="num"><strong>1</strong></td><td class="num">64 / 64 (Sim)</td></tr>
+    </tbody>
+</table>
+<div class="fig">
+    <img src="docs/figuras/av2_fig7_aprendizado_trechos.png" alt="Figura 7">
+    <div class="fig-cap"><strong>Figura 7:</strong> (a) Trechos recorrentes descobertos em Lavras/MG com qualidade aprendida sob limite de 64 segmentos (LFU-LRU); (b) Acurácia e MAE na validação fora da amostra sobre os 2 logs retidos congelados.</div>
+</div>
+
+<h3 class="sub">4.3. Catálogo de Ferramentas, Saída Inválida, Abstenção e Recuo Seguro (Capacidade 8)</h3>
+<table>
+    <thead>
+        <tr><th>Ferramenta (<code>tool</code>)</th><th>Parâmetros Obrigatórios</th><th>Restrições Estritas do <code>OutputValidator</code></th><th>Ação no Sistema</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>emitir_alerta_buraco</code></td><td><code>severity, confidence, reason</code></td><td><code>severity &isin; {LOW, MEDIUM, HIGH}</code>; <code>confidence &isin; [0,1]</code></td><td>Alerta anomalia, cifra em SQLite e difunde na frota.</td></tr>
+        <tr><td><code>manter_monitoramento_normal</code></td><td><code>confidence, reason</code></td><td><code>confidence &isin; [0,1]</code>; <code>reason &ne; ""</code></td><td>Mantém operação nominal na via.</td></tr>
+        <tr><td><code>reconfigurar_amostragem</code></td><td><code>target_period_ms, confidence, reason</code></td><td><code>target_period_ms &isin; {50, 100, 200, 500}</code></td><td>Fecha malha na Camada 1 alterando taxa MEMS.</td></tr>
+        <tr><td><code>declarar_evidencia_insuficiente</code></td><td><code>confidence, reason</code></td><td><code>confidence &isin; [0,1]</code>; <code>reason &ne; ""</code></td><td>Abstenção segura sob sensor degradado/ambíguo (G.8).</td></tr>
+    </tbody>
+</table>
+<p>Sobre <strong>120 decisões</strong> testadas (101 válidas + 19 injeções adversas de JSON malformado, ferramentas fora do catálogo ou parâmetros inválidos), a taxa de rejeição controlada do <code>OutputValidator</code> foi de <strong>15,83% (19/120)</strong> com zero exceções propagadas. O log abaixo comprova a abstenção e o recuo automático para o <code>RuleEngine</code> nos 6 modos de falha:</p>
+<pre>#1 | motor=LocalModelEngine(MLP-8x8x4) | fallback=false | tool=emitir_alerta_buraco    | motivo=-
+#2 | motor=RuleEngine                  | fallback=true  | tool=emitir_alerta_buraco    | motivo=Modelo removido em execução (primaryEngine == null)
+#3 | motor=RuleEngine                  | fallback=true  | tool=emitir_alerta_buraco    | motivo=Saída JSON inválida rejeitada pelo OutputValidator
+#4 | motor=RuleEngine                  | fallback=true  | tool=emitir_alerta_buraco    | motivo=Ferramenta desconhecida: 'acionar_freio_automatico'
+#5 | motor=RuleEngine                  | fallback=true  | tool=emitir_alerta_buraco    | motivo=Falha no motor primário (RuntimeException)
+#6 | motor=RuleEngine                  | fallback=true  | tool=emitir_alerta_buraco    | motivo=Orçamento de latência excedido (&gt; 25ms)
+#7 | motor=RuleEngine                  | fallback=true  | tool=reconfigurar_amostragem | motivo=Modelo pausado pela malha térmica (Quente)
+ABSTENÇÃO | LocalModel: {"tool":"declarar_evidencia_insuficiente","confidence":0.9987,"reason":"MLP local classificou evidência como insuficiente (acurácia=1, ±3.8 m/s)."}</pre>
+
+<h3 class="sub">4.4. Segurança AES-256-GCM e Frota Multi-Nó (Capacidade 9)</h3>
+<ul>
+    <li><strong>Registro Cifrado vs. Decifrado (<code>125 bytes</code>):</strong> Cifra #1 (<code>IV = 95d8ad2aefa4f7febbbc5792</code>, preview <code>95d8ad2a...3fecadd3e...</code>) e Cifra #2 do mesmo dado (<code>IV = 32864df10581f84ed89b71e1</code>) comprovam IV único por cifragem e ausência de PII em claro; adulteração de 1 bit dispara <code>AEADBadTagException</code>. Decifrado: <code>lat=-21.23256, lon=-44.99530, note="Buraco Av. Padre Dehon"</code>. Na campanha real de 07/12/2026, <strong>119 alertas reais</strong> foram cifrados ao vivo no <code>AndroidKeyStore</code> com <strong>119/119 IVs únicos</strong> (133–193 B).</li>
+    <li><strong>Modelo de Ameaça (<code>docs/THREAT_MODEL.md</code>):</strong> Chave mestre no <code>AndroidKeyStore</code>, <code>allowBackup="false"</code> e coordenadas cifradas em <code>SQLiteOpenHelper</code>; <code>timestamp_ms</code>, <code>node_id</code>, <code>severity</code> e <code>chi2</code> ficam em claro para ordenação sem PII. Risco residual A6 declarado: datagramas UDP intra-frota trafegam em claro na LAN dedicada (DTLS/HMAC para TRL 7).</li>
+</ul>
+<table>
+    <thead>
+        <tr><th>Nó da Frota</th><th>Endpoint (UDP 45678)</th><th class="num">Deriva Estimada &theta; (ms)</th><th class="num">RTT Mín. (ms)</th><th>Status SNTP</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>TabS9-Principal</code></td><td>Local (<code>:45678</code>)</td><td class="num">0 ms</td><td class="num">&mdash;</td><td>Coordenador local</td></tr>
+        <tr><td><code>Veiculo-02</code></td><td><code>192.168.43.102:45678</code></td><td class="num"><strong>+12.420 ms</strong></td><td class="num">12 ms</td><td>Sincronizado (4 timestamps)</td></tr>
+        <tr><td><code>Veiculo-03</code></td><td><code>192.168.43.103:45678</code></td><td class="num"><strong>&minus;8.650 ms</strong></td><td class="num">18 ms</td><td>Sincronizado (4 timestamps)</td></tr>
+    </tbody>
+</table>
+<table>
+    <thead>
+        <tr><th>Evento Fundido Multi-Nó</th><th class="num">Nós Corroborantes</th><th class="num">Dispersão Bruta (Antes)</th><th class="num">Dispersão Corrigida (Depois)</th><th class="num">Distância Máx.</th><th>Resultado</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Cenário 3 Nós (<code>FleetCoordinator</code>)</td><td class="num">3</td><td class="num">20.570 ms</td><td class="num"><strong>950 ms</strong></td><td class="num">9,35 m</td><td><strong>1 alerta único HIGH</strong></td></tr>
+        <tr><td>UDP Real Loopback (<code>SecurityAndFleetTest</code>)</td><td class="num">3</td><td class="num">15.697 ms</td><td class="num"><strong>16 ms</strong></td><td class="num">6,94 m</td><td><strong>1 alerta único HIGH</strong></td></tr>
+    </tbody>
+</table>
+<div class="fig">
+    <img src="docs/figuras/av2_fig9_frota_deriva_fusao.png" alt="Figura 9">
+    <div class="fig-cap"><strong>Figura 9:</strong> (a) Alinhamento temporal de 3 nós com derivas de +12,42 s e &minus;8,65 s pelo estimador SNTP; (b) Redução da dispersão entre nós de 20,57 s para 0,95 s possibilitando fusão espaço-temporal única.</div>
+</div>
+
+<h3 class="sub">4.5. Ensaio Cego, Lei de Amdahl e Classificação TRL (Capacidade 10)</h3>
+<table>
+    <thead>
+        <tr><th>Motor Avaliado (3.194 janelas / 100.643 amostras retidas)</th><th class="num">TP</th><th class="num">FP</th><th class="num">TN</th><th class="num">FN</th><th class="num">Abst.</th><th class="num">Acurácia</th><th class="num">Precisão</th><th class="num">Recall</th><th class="num">F1-Score</th><th class="num">Latência</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>RuleEngine</code> (Determinístico)</td><td class="num">99</td><td class="num">120</td><td class="num">2.975</td><td class="num">0</td><td class="num">147</td><td class="num">96,24%</td><td class="num">45,21%</td><td class="num"><strong>100,00%</strong></td><td class="num">62,26%</td><td class="num">0,0394 ms</td></tr>
+        <tr><td><code>LocalModelEngine</code> (MLP sem Cache)</td><td class="num">99</td><td class="num">30</td><td class="num">3.065</td><td class="num">0</td><td class="num">37</td><td class="num">99,06%</td><td class="num">76,74%</td><td class="num"><strong>100,00%</strong></td><td class="num">86,84%</td><td class="num">0,0651 ms</td></tr>
+        <tr><td><code>LocalModelEngine</code> (MLP + Cache Semântico)</td><td class="num">99</td><td class="num">29</td><td class="num">3.066</td><td class="num">0</td><td class="num">38</td><td class="num"><strong>99,09%</strong></td><td class="num"><strong>77,34%</strong></td><td class="num"><strong>100,00%</strong></td><td class="num"><strong>87,22%</strong></td><td class="num"><strong>0,0365 ms</strong></td></tr>
+    </tbody>
+</table>
+<div class="callout"><strong>O modelo agregou valor?</strong> <strong>Sim:</strong> o MLP eliminou <strong>75% dos falsos positivos</strong> do <code>RuleEngine</code> (120 &rarr; 30), elevando Precisão (+31,53 pp) e F1-Score (+24,58 pp) com 100% de Recall. Com o Cache Semântico (hit rate 45,12%), a latência caiu de 65,1 &micro;s para 36,5 &micro;s (Figura 8).</div>
+<div class="fig">
+    <img src="docs/figuras/av2_fig8_ensaio_cego_motores.png" alt="Figura 8">
+    <div class="fig-cap"><strong>Figura 8:</strong> Comparativo das quatro métricas obrigatórias e latência média por decisão nos 2 logs retidos congelados.</div>
+</div>
+
+<table>
+    <thead>
+        <tr><th>Threads (N)</th><th class="num">Sem Cache — Tempo &plusmn; DP (ms)</th><th class="num">Sem Cache — Speedup</th><th class="num">Com Cache — Tempo &plusmn; DP (ms)</th><th class="num">Com Cache — Speedup</th></tr>
+    </thead>
+    <tbody>
+        <tr><td class="num">1</td><td class="num">151,31 &plusmn; 4,84 (145,6–156,4)</td><td class="num">1,001&times; &plusmn; 0,032</td><td class="num"><strong>132,10 &plusmn; 1,90</strong> (129,7–134,4)</td><td class="num">1,000&times; &plusmn; 0,014</td></tr>
+        <tr><td class="num">2</td><td class="num">88,88 &plusmn; 2,29 (86,1–91,8)</td><td class="num">1,703&times; &plusmn; 0,044</td><td class="num"><strong>80,30 &plusmn; 2,07</strong> (78,5–83,7)</td><td class="num">1,646&times; &plusmn; 0,042</td></tr>
+        <tr><td class="num">4</td><td class="num">60,40 &plusmn; 2,47 (58,6–64,7)</td><td class="num"><strong>2,508&times; &plusmn; 0,098</strong></td><td class="num">70,13 &plusmn; 1,02 (68,5–71,1)</td><td class="num">1,884&times; &plusmn; 0,028</td></tr>
+        <tr><td class="num">8</td><td class="num">61,85 &plusmn; 3,20 (59,0–66,2)</td><td class="num">2,452&times; &plusmn; 0,124</td><td class="num"><strong>54,95 &plusmn; 1,39</strong> (52,7–56,4)</td><td class="num"><strong>2,405&times; &plusmn; 0,062</strong></td></tr>
+    </tbody>
+</table>
+<p><strong>Lei de Amdahl (5 repetições, 4 núcleos):</strong> Fração paralelizável estimada de <strong><em>p</em> = 71,60%</strong> (<em>R&sup2;</em>=0,8726) sem cache e <strong><em>p</em> = 66,20%</strong> (<em>R&sup2;</em>=0,9665) com cache semântico (Figura 10). O cache corta a carga absoluta em 1 thread (&minus;12,7%), aumentando ligeiramente a fração relativa das barreiras seriais de consulta/consolidação.</p>
+<div class="fig">
+    <img src="docs/figuras/av2_fig10_amdahl_speedup.png" alt="Figura 10">
+    <div class="fig-cap"><strong>Figura 10:</strong> (a) Curvas de speedup medidas com barras de erro (&plusmn; DP de 5 repetições) versus ajuste teórico da Lei de Amdahl; (b) Tempo absoluto de processamento de lote (1.200 amostras estratificadas).</div>
+</div>
+
+<table>
+    <thead><tr><th class="num">TRL</th><th>Definição</th><th>Status</th><th>Justificativa Concreta no Projeto</th></tr></thead>
+    <tbody>
+        <tr><td class="num"><strong>1</strong></td><td>Princípios básicos formulados</td><td class="num">Atingido</td><td>Formulação da restrição física vertical/velocidade (<em>a<sub>z</sub></em> &minus; <em>kv</em> = 0) e tese de soberania operacional em borda.</td></tr>
+        <tr><td class="num"><strong>2</strong></td><td>Conceito tecnológico formulado</td><td class="num">Atingido</td><td><code>PROPOSAL.md</code> especificando arquitetura de 3 camadas e mapeamento das 10 capacidades no domínio viário.</td></tr>
+        <tr><td class="num"><strong>3</strong></td><td>Prova de conceito experimental</td><td class="num">Atingido</td><td>Testes determinísticos <code>ModelsTest</code>, <code>ReconcilerTest</code> e <code>FaultInjectionTest</code> (semente fixa 42).</td></tr>
+        <tr><td class="num"><strong>4</strong></td><td>Validação de componentes em laboratório</td><td class="num">Atingido</td><td>Testes JVM validando <code>TrackRecord</code> (10&times; corrida), RTA, <code>OnlinePavementLearner</code> O(1), <code>PavementAgent</code> e <code>AesGcmVault</code>.</td></tr>
+        <tr><td class="num"><strong>5</strong></td><td>Validação em ambiente relevante</td><td class="num">Atingido</td><td><strong>715.365 amostras reais</strong> (359.084 AV1 + 356.281 da campanha de 160,42 km em 07/12), dados retidos (<code>2026-11-03</code>), ensaio cego e UDP multi-nó.</td></tr>
+        <tr><td class="num"><strong>6</strong></td><td>Protótipo demonstrado em ambiente relevante</td><td class="num"><strong>ATUAL</strong></td><td>App completo no Galaxy Tab S9 operando <strong>2h01m / 160,42 km contínuos</strong> com Foreground Service, Keystore (119 alertas cifrados), botão Waze, malha térmica e frota Wi-Fi.</td></tr>
+        <tr><td class="num"><strong>7</strong></td><td>Demonstração operacional contínua</td><td class="num">Pendente</td><td>Requer campanha multi-semana em frota municipal, DTLS/HMAC no canal UDP (A6) e correlação com laudos visuais da prefeitura.</td></tr>
+        <tr><td class="num"><strong>8</strong></td><td>Sistema completo e homologado</td><td class="num">Pendente</td><td>Requer suporte antivibração padronizado, calibração multi-classe veicular e auditoria formal de segurança.</td></tr>
+        <tr><td class="num"><strong>9</strong></td><td>Missão operacional plena</td><td class="num">Pendente</td><td>Requer integração rotineira a contratos públicos de manutenção viária e SLA de operação contínua.</td></tr>
+    </tbody>
+</table>
+
+<h3 class="sub">4.6. Campanha Longitudinal de Validação Externa em Campo (160,42 km — 07/12/2026)</h3>
+<p>Para provar generalização real 35 dias após o congelamento (<code>2026-11-03</code>) e <strong>sem retreinamento</strong>, executou-se campanha contínua na região de Divinópolis &rarr; Lavras/MG (<code>concerns/logs_campo/pavement_log_20261207_083634.csv</code>, 08:36–10:37):</p>
+<ul>
+    <li><strong>Estabilidade &amp; Cofre:</strong> <strong>160,42 km</strong> (2h00m57s), <strong>356.281 amostras</strong> (49,1 Hz, dt mediano 20 ms, P99 25 ms, 100% acc=3), 7.011 fixes GPS sem saltos (máx. 119,2 km/h) e <strong>119 alertas cifrados ao vivo</strong> (119/119 IVs únicos).</li>
+    <li><strong>Marcação Waze &amp; 3 Camadas na Rodovia (14.382 janelas de 500 ms):</strong> em <strong>4 das 5 marcações</strong> humanas, o agente antecipou e cifrou o impacto <strong>2,0–4,6 s antes</strong> do toque. Em rodovia (80,1% do trajeto), o MQP puro gerou 90,4% FPs (F1=1,5%), o <code>RuleEngine</code> alcançou F1=49,4% e o <strong>MLP congelado atingiu F1=80,1% com 100% Recall</strong> (113/113 choques, 55,1% cache hit).</li>
+    <li><strong>Aprendizado O(1) fora da amostra (7.143 janelas de 1 s):</strong> <strong>83,75% Top-1</strong>, <strong>MAE 0,213 m/s&sup2;</strong> e <strong>49/64 trechos</strong> re-identificados na chegada a Lavras mantendo memória constante.</li>
+</ul>
+<div class="fig">
+    <img src="docs/figuras/av2_fig11_viagem_160km_mapa_perfil.png" alt="Figura 11">
+    <div class="fig-cap"><strong>Figura 11:</strong> Mapa e perfil de velocidade/vibração da viagem contínua de 160,42 km (07/12/2026) com 5 marcações Waze e 119 alertas cifrados no Galaxy Tab S9.</div>
+</div>
+<div class="fig">
+    <img src="docs/figuras/av2_fig12_viagem_160km_validacao_camadas.png" alt="Figura 12">
+    <div class="fig-cap"><strong>Figura 12:</strong> Validação externa das 3 camadas em rodovia (MQP puro vs. RuleEngine vs. MLP congelado) e generalização do aprendizado O(1) após 35 dias.</div>
+</div>
+
+<h2 class="sec">5. Integração</h2>
+<p>Sistema 100% autocontido e offline. Para reprodutibilidade automatizada na JVM sem hardware Android físico ou múltiplos carros em pista, declaram-se os seguintes substitutos de teste: (i) chave AES-256 efêmera em RAM no <code>KeystoreKeyProvider</code> quando fora do Android; (ii) transporte UDP <em>loopback</em>, cenário determinístico de 3 nós (<code>FleetCoordinator.runThreeNodeDemoScenario</code>) e script auxiliar <code>concerns/fleet_peer_node.py</code>; (iii) treinamento offline dos pesos do MLP nos 9 logs de treino; e (iv) critério físico multi-amostra na Tabela 4.5 para os 2 logs retidos da AV1 anteriores à coluna <code>manual_label</code>.</p>
+
+<h2 class="sec">6. Autoria por Integrante</h2>
+<p><strong>Arthur Amaral Públio de Souza</strong> (<code>arthur.souza6@estudante.ufla.br</code> — Individual): 100% dos commits atribuídos ao e-mail institucional, organizados por capacidade em branches dedicadas mescladas em <code>main</code>:</p>
+<ul>
+    <li><strong><code>cap-6</code> (<code>edce5e8</code>):</strong> <code>TaskProfiler</code>, <code>SchedulabilityAnalyzer</code>, <code>ThermalController</code>, <code>HardwareSensorManager</code>, <code>GroundTruthMarker</code>, <code>LogRecorder</code> e testes de tempo real/Waze.</li>
+    <li><strong><code>cap-7</code> (<code>e6dc2b3</code>):</strong> <code>DatasetSplit</code>, <code>OnlinePavementLearner</code> (LFU-LRU O(1), Markov 6&times;6, NLMS) e <code>OnlinePavementLearnerTest</code>.</li>
+    <li><strong><code>cap-8</code> (<code>9dc11fd</code>):</strong> <code>AgentContracts</code>, <code>OutputValidator</code>, <code>RuleEngine</code>, <code>LocalModelEngine</code>, <code>SemanticDecisionCache</code>, <code>PavementAgent</code> e <code>PavementAgentTest</code>.</li>
+    <li><strong><code>cap-9</code> (<code>f10a52e</code>):</strong> <code>AesGcmVault</code>, <code>KeystoreKeyProvider</code>, <code>EncryptedEventStore</code>, <code>FleetNode</code>, <code>FleetCoordinator</code>, <code>FleetWifiTransport</code>, <code>fleet_peer_node.py</code>, <code>docs/THREAT_MODEL.md</code> e <code>SecurityAndFleetTest</code>.</li>
+    <li><strong><code>cap-10</code> (<code>c4c4107</code>):</strong> <code>BlindValidationRunner</code>, <code>AmdahlBenchmark</code>, <code>TrlAssessment</code>, <code>Engine</code>, <code>MainActivity</code>, <code>Av2DashboardPanels</code>, <code>EvaluationAndAmdahlTest</code>, <code>Av2FullEvidenceTest</code> e campanha de 160,42 km (Figuras 6–13).</li>
+</ul>
+
+<h2 class="sec">7. Limitações</h2>
+<ol>
+    <li>Abstenção atual usa limiar heurístico/Softmax, sem garantia formal de cobertura da predição conforme (Angelopoulos &amp; Bates, 2021).</li>
+    <li>Os pesos do MLP permanecem congelados após o ajuste nos 9 logs de treino (apenas Markov, 64 trechos e NLMS aprendem em fluxo).</li>
+    <li>Os 2 logs congelados da AV1 não continham a coluna <code>manual_label</code> do botão estilo Waze (recém-incorporado para coletas futuras).</li>
+    <li>Os datagramas UDP locais entre nós não aplicam DTLS/HMAC por sessão, dependendo do ponto de acesso isolado da frota.</li>
+    <li>O controle energético usa temperatura e nível via <code>BatteryManager</code>, sem medição direta de corrente contínua em Joules por ciclo.</li>
+</ol>
+
+<h2 class="sec">8. Declaração de Uso de Inteligência Artificial</h2>
+<p>Utilizou-se o assistente <strong>Google Antigravity</strong> como copiloto na estruturação dos 5 painéis Compose, prototipagem dos testes automatizados, script Python de treinamento offline do MLP / geração de figuras e revisão deste relatório. O discente validou pessoalmente a matemática do RTA e SNTP, corrigiu colisões de IDs distribuídos e falhas de política de evicção (LRU &rarr; LFU-LRU), verificou a execução integral de <code>./gradlew testDebugUnitTest assembleDebug</code> e conferiu cada número de <code>av2_evidence.json</code>.</p>
+
+<div class="page-break"></div>
+<h2 class="sec">9. Leitura em Camadas (Anexo G — Figura 13 e Figura 14)</h2>
+<div class="fig">
+    <img src="docs/figuras/av2_fig13_leitura_camadas.png" alt="Figura 13 e 14">
+    <div class="fig-cap"><strong>Figura 13 (esquerda) e Figura 14 (direita):</strong> Decomposição do sistema nas 7 camadas de comoditização (de Miranda Neto, 2026b) e cascata de resolução com o degrau de internet removido.</div>
+</div>
+
+<table>
+    <thead><tr><th>Camada (Miranda Neto, 2026b)</th><th>Posição Efetiva do Sistema</th><th>Justificativa / Onde Fica Aquém do Anexo G</th></tr></thead>
+    <tbody>
+        <tr><td><strong>L1 — Silício &amp; Energia</strong></td><td>Dependente / Concedida</td><td>Executa sobre SoC Qualcomm Snapdragon 8 Gen 2, MEMS e receptor GNSS do Galaxy Tab S9.</td></tr>
+        <tr><td><strong>L2 — Gênese do Modelo</strong></td><td>Dependente / Concedida</td><td>Pesos do MLP e arquitetura definidos em desenvolvimento; sem soberania de treino de fronteira.</td></tr>
+        <tr><td><strong>L3 — Inferência &amp; Decisão</strong></td><td><strong>Tomada por Inteiro</strong></td><td>Cache Semântico, MLP offline, <code>OutputValidator</code> e recuo para <code>RuleEngine</code> rodam 100% na borda.</td></tr>
+        <tr><td><strong>L4 — Adaptação &amp; Memória</strong></td><td><strong>Tomada Parcialmente</strong></td><td><code>OnlinePavementLearner</code> O(1) + Markov + NLMS + Waze Ground Truth; pesos MLP ainda congelados.</td></tr>
+        <tr><td><strong>L5 — Protocolo &amp; Rede Aberta</strong></td><td>Parcial (LAN local)</td><td>Frota Wi-Fi UDP (<code>FleetWifiTransport</code>) sobre hotspot; sem DHT/libp2p ou consenso bizantino (Apêndice A).</td></tr>
+        <tr><td><strong>L6 — Confiança Institucional</strong></td><td>Substrato Técnico</td><td><code>AndroidKeyStore</code> + AES-GCM + zero nuvem (LGPD); confiança institucional exige década de operação.</td></tr>
+        <tr><td><strong>L7 — Mercado &amp; Aplicação</strong></td><td>Dependente / Externa</td><td>Adoção depende de integração com secretarias municipais de obras e concessionárias rodoviárias.</td></tr>
+    </tbody>
+</table>
+
+<p><strong>Camadas Tomadas vs. Dependentes (Figura 13):</strong> O sistema toma integralmente a <strong>Camada 3 (Inferência e Decisão na Borda)</strong> e parcialmente a <strong>Camada 4 (Adaptação e Memória Local)</strong>: o tablet adquire, reconcilia, aprende os trechos críticos de Lavras em memória O(1), decide via MLP ou <code>RuleEngine</code> e cifra os eventos sem enviar um único byte para fora. Na <strong>Camada 5</strong>, a cooperação existe via UDP em hotspot local, distante de uma rede global <code>libp2p</code>/DHT. Na <strong>Camada 6</strong>, há apenas substrato técnico (AES-256-GCM no Keystore e conformidade LGPD), pois confiança institucional real acumula-se em décadas, não em um semestre. Permanecemos explicitamente dependentes das <strong>Camadas 1 (Silício Qualcomm/Samsung)</strong>, <strong>2 (Gênese/Arquitetura do modelo)</strong> e <strong>7 (Adoção por prefeituras)</strong>.</p>
+<p><strong>Cascata sem Internet (Figura 14) e Contraleitura (Anexo G.7):</strong> Como o dado tratado é rastro contínuo de localização de um indivíduo identificável, o degrau de busca na nuvem foi deliberadamente removido: diante de incerteza, o nó recua para a física determinística ou abstém-se. Em leitura crítica conjunta com <strong>Epoch AI (2025)</strong> (treinos descentralizados operam ~1.000&times; abaixo da fronteira computacional) e <strong>Kokotajlo et al. (2025)</strong> (cenário AI 2027), reconhece-se o limite da tese de de Miranda Neto (2026b): embora a soberania operacional na Camada 3 seja viável e vantajosa hoje para telemetria veicular tabular/inercial, ela não supera a parede de memória e capital das Camadas 1–2 caso o problema evoluísse para visão computacional pesada do asfalto, onde modelos de fronteira e frotas corporativas mantêm vantagem estrutural.</p>
+
+<p style="font-size: 8.2pt; color: #475569; margin-top: 8px;"><strong>Referências:</strong> de Miranda Neto, A. (2026b), <em>Central Brains and the Decentralization Frontier</em>, UFLA; Kokotajlo, D. et al. (2025), <em>AI 2027</em>; Epoch AI (2025), <em>Decentralized Training Scale</em>; Bang, F. (2023), <em>GPTCache</em>; Angelopoulos, A. N. &amp; Bates, S. (2021), <em>Conformal Prediction</em>.</p>
+
+</body>
+</html>
